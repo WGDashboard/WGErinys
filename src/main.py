@@ -5,6 +5,7 @@ Punto de entrada principal del bot WGDashboard
 import signal
 import sys
 import asyncio
+from handlers import language_command
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder,
@@ -22,7 +23,7 @@ from handlers import (
     start_command, help_command, stats_command, configs_command,
     callback_handler, text_message_handler
 )
-from utils import is_allowed
+from utils import is_allowed, t
 
 # ================= FUNCIONES DE UTILIDAD ================= #
 def validate_environment():
@@ -61,24 +62,25 @@ def setup_handlers(application):
     # Comandos principales
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("language", language_command))
     
     # Comandos solo para administradores
     from utils import is_admin
     async def stats_command_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        if not is_admin(update.effective_user.id):
+        user_id = update.effective_user.id
+        if not is_admin(user_id):
             await update.message.reply_text(
-                "❌ *Acceso restringido*\n\n"
-                "Este comando solo está disponible para administradores.",
+                t(user_id, "errors.access_denied"),
                 parse_mode="Markdown"
             )
             return
         await stats_command(update, context)
     
     async def configs_command_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        if not is_admin(update.effective_user.id):
+        user_id = update.effective_user.id
+        if not is_admin(user_id):
             await update.message.reply_text(
-                "❌ *Acceso restringido*\n\n"
-                "Este comando solo está disponible para administradores.",
+                t(user_id, "errors.access_denied"),
                 parse_mode="Markdown"
             )
             return

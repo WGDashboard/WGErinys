@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple
 import logging
 
-from config import OPERATORS_DB, OPERATOR_LIMIT_HOURS
+from config import OPERATORS_DB, OPERATOR_LIMIT_HOURS, OPERATOR_DATA_LIMIT_GB, OPERATOR_TIME_LIMIT_HOURS
 
 logger = logging.getLogger(__name__)
 
@@ -93,18 +93,8 @@ class OperatorsDB:
             next_allowed = last_created + timedelta(hours=OPERATOR_LIMIT_HOURS)
             
             if now < next_allowed:
-                # Calcular tiempo restante
-                remaining = next_allowed - now
-                hours = int(remaining.total_seconds() // 3600)
-                minutes = int((remaining.total_seconds() % 3600) // 60)
-                
-                if hours > 0:
-                    time_msg = f"{hours} horas y {minutes} minutos"
-                else:
-                    time_msg = f"{minutes} minutos"
-                
-                error_msg = f"Ya creaste un peer recientemente. Debes esperar {time_msg} para crear otro."
-                return False, error_msg, next_allowed
+                # Retornar False y los datos necesarios para la traducción
+                return False, "rate_limit.message", next_allowed
             else:
                 return True, None, None
                 
@@ -127,8 +117,8 @@ class OperatorsDB:
                 'peer_name': peer_name,
                 'public_key': public_key,
                 'endpoint': endpoint,  # Guardar el endpoint
-                'data_limit_gb': 1,
-                'time_limit_hours': 24
+                'data_limit_gb': OPERATOR_DATA_LIMIT_GB,
+                'time_limit_hours': OPERATOR_TIME_LIMIT_HOURS
             }
             
             if user_id_str not in data:
@@ -160,12 +150,7 @@ class OperatorsDB:
         
         return data.get(user_id_str, [])
     
-    def get_user_peers(self, user_id: int) -> List[Dict]:
-        """Obtiene todos los peers creados por un operador"""
-        data = self._load_db()
-        user_id_str = str(user_id)
-        
-        return data.get(user_id_str, [])
+
     
     def get_last_peer_info(self, user_id: int) -> Optional[Dict]:
         """Obtiene información del último peer creado por el operador"""

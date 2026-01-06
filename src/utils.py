@@ -10,10 +10,15 @@ from telegram import Update
 from telegram.ext import ContextTypes
 import html
 
+# Eliminado import circular directo
+# from i18n import i18n 
 from config import ALLOWED_USERS, MAX_PEERS_DISPLAY, ROLE_ADMIN, ROLE_OPERATOR
 from operators import operators_db
 
 logger = logging.getLogger(__name__)
+
+# Las funciones de traducción se definen al final del archivo para evitar ciclos
+
 
 # ================= SEGURIDAD ================= #
 def is_allowed(update: Update) -> bool:
@@ -420,3 +425,19 @@ def safe_message(text: str, parse_mode: str = "HTML", **kwargs) -> dict:
         parse_mode = None
     
     return {"text": formatted_text, "parse_mode": parse_mode}
+
+def t(user_id: int, key_path: str, **kwargs) -> str:
+    """Función helper para obtener traducciones"""
+    # Importar aquí para evitar dependencias circulares
+    from i18n import i18n
+    return i18n.t(user_id, key_path, **kwargs)
+
+def get_user_language(user_id: int) -> str:
+    """Obtiene el idioma del usuario"""
+    from i18n import i18n
+    return i18n.get_user_language(user_id)
+
+def set_user_language(user_id: int, language: str) -> bool:
+    """Establece el idioma del usuario"""
+    from i18n import i18n
+    return i18n.set_user_language(user_id, language)
