@@ -158,7 +158,8 @@ class I18n:
                 "schedule_jobs": "⏰ Schedule Jobs: Gestionar trabajos programados",
                 "restrictions": "🚫 Restricciones: Gestionar peers restringidos",
                 "refresh": "🔄 Actualizar: Refrescar información",
-                "summary": "📋 Resumen"
+                "summary": "📋 Resumen",
+                "public_key_label": "Clave Pública"
             },
             
             "menu": {
@@ -217,7 +218,9 @@ class I18n:
                 "data_limit_button": "📊 Límite de datos",
                 "expiry_date": "📅 Fecha de expiración",
                 "expiry_date_button": "📅 Fecha de expiración",
-                "delete_job": "🗑 Eliminar Job"
+                "delete_job": "🗑 Eliminar Job",
+                "invalid_date_format": "❌ Formato de fecha inválido. Debe ser dd/mm/aaaa (ej: 25/12/2025).\\nPor favor, envía una fecha válida o escribe /cancel para cancelar.",
+                "invalid_date_value": "❌ Fecha inválida. Asegúrate de que el día, mes y año sean correctos.\\nPor favor, envía una fecha válida o escribe /cancel para cancelar."
             },
             
             "restrictions": {
@@ -246,6 +249,8 @@ class I18n:
                 "received": "⬇️ Recibido: {value}",
                 "sent": "⬆️ Enviado: {value}",
                 "total": "📊 Total: {value}",
+                "confirm_message": "¿Estás seguro de que deseas resetear el contador de tráfico para este peer?",
+                "irreversible": "Esta acción no se puede deshacer y pondrá los contadores de transferencia a cero.",
                 "resetting": "🧹 Reseteando contador de datos..."
             },
             
@@ -432,7 +437,8 @@ class I18n:
                 "schedule_jobs": "⏰ Schedule Jobs: Manage scheduled jobs",
                 "restrictions": "🚫 Restrictions: Manage restricted peers",
                 "refresh": "🔄 Update: Refresh information",
-                "summary": "📋 Summary"
+                "summary": "📋 Summary",
+                "public_key_label": "Public Key"
             },
             
             "menu": {
@@ -491,7 +497,9 @@ class I18n:
                 "data_limit_button": "📊 Data limit",
                 "expiry_date": "📅 Expiry date",
                 "expiry_date_button": "📅 Expiry date",
-                "delete_job": "🗑 Delete Job"
+                "delete_job": "🗑 Delete Job",
+                "invalid_date_format": "❌ Invalid date format. Must be dd/mm/yyyy (e.g.: 25/12/2025).\\nPlease send a valid date or type /cancel to cancel.",
+                "invalid_date_value": "❌ Invalid date. Make sure the day, month and year are correct.\\nPlease send a valid date or type /cancel to cancel."
             },
             
             "restrictions": {
@@ -520,6 +528,8 @@ class I18n:
                 "received": "⬇️ Received: {value}",
                 "sent": "⬆️ Sent: {value}",
                 "total": "📊 Total: {value}",
+                "confirm_message": "Are you sure you want to reset the traffic counter for this peer?",
+                "irreversible": "This action cannot be undone and will reset the transfer counters to zero.",
                 "resetting": "🧹 Resetting data counter..."
             },
             

@@ -6,6 +6,28 @@
     "configs": "Configuraciones",
     "language": "Idioma"
   },
+  "common": {
+    "no_name": "Sin nombre",
+    "na": "N/A",
+    "unknown": "Desconocido",
+    "id": "ID",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "time": {
+    "never": "Nunca",
+    "now": "Ahora mismo",
+    "seconds": "{count} seg",
+    "minutes": "{count} min",
+    "hours": "{count} horas",
+    "days": "{count} días",
+    "ago_seconds": "hace {count} segundos",
+    "ago_minutes": "hace {count} minutos",
+    "ago_hours": "hace {count} horas",
+    "ago_days": "hace {count} días",
+    "hm_format": "{hours}h {minutes}m",
+    "m_format": "{minutes}m"
+  },
   "welcome": {
     "admin_title": "🤖 *Bienvenido Admin {name}!*",
     "admin_message": "Con este bot puedes gestionar tus configuraciones WireGuard de manera remota.\n\n*Funciones disponibles:*\n• 📡 Ver y gestionar configuraciones\n• 👤 Administrar peers (conectados/desconectados)\n• 🖥 Monitorear estado del sistema\n• ⚡ Ver protocolos habilitados\n• 📊 Estadísticas detalladas\n• ⏰ Schedule Jobs (trabajos programados)\n• 🚫 Gestionar restricciones de peers\n• 👷 Supervisar operadores\n\nSelecciona una opción del menú o usa /help para ver todos los comandos.",
@@ -13,6 +35,7 @@
     "operator_message": "Puedes crear peers temporales para pruebas o acceso limitado.\n\n*Instrucciones:*\n1. Toca el botón '➕ Crear Peer' \n2. Envía un nombre para el peer\n3. El bot creará automáticamente:\n   • Claves WireGuard\n   • IP única\n   • Límite de 1 GB de datos\n   • Expiración en 24 horas\n4. Descarga la configuración\n\n*Límites de operador:*\n• ⏰ 1 peer cada 24 horas\n• 📊 1 GB de datos por peer\n• ⏳ 24 horas de duración"
   },
   "menu": {
+    "select_option": "Seleccione una opción del menú:",
     "configurations": "📡 Configuraciones",
     "system_status": "🖥 Estado del Sistema",
     "protocols": "⚡ Protocolos",
@@ -33,6 +56,7 @@
     "restrict_peer": "🔒 Restringir Peer"
   },
   "system": {
+    "title": "🖥 **Estado del Sistema**",
     "status": "🖥 **Estado del Sistema**",
     "connecting": "🔌 Probando conexión con la API...",
     "getting_stats": "📊 Obteniendo estadísticas del sistema...",
@@ -46,11 +70,22 @@
     "and_more": "... y {count} configuraciones más",
     "last_update": "🕐 Última actualización: {date}",
     "cpu": "💻 **CPU**: {percent}%",
-    "memory": "🧠 **Memoria**: {percent:.1f}% usado",
-    "total": "Total: {total} | Disponible: {available}",
-    "disks": "💾 **Discos principales:**",
-    "network": "📡 **Interfaces de Red:**",
-    "wireguard": "🔗 **Interfaces WireGuard:**"
+    "memory": "🧠 **Memoria**: {percent}% usado",
+    "memory_details": "   Total: {total} | Disponible: {available}",
+    "swap": "💾 **Swap**: {percent}% de {total}",
+    "disks": "\n💾 **Discos principales:**",
+    "disk_details": "   {mount}: {percent}% usado ({free} libre)",
+    "interfaces": "\n📡 **Interfaces de Red:**",
+    "wg_interfaces": "\n🔗 **Interfaces WireGuard:**",
+    "other_interfaces": "\n🌐 **Otras Interfaces:**",
+    "interface_details": "   {name}: ⬆{sent} ⬇{recv}"
+  },
+  "summary": {
+    "title": "📡 **Resumen de Configuraciones**",
+    "no_configs": "⚠️ No hay configuraciones disponibles",
+    "config_line": "{status} **{name}** (puerto: {port})",
+    "peers_line": "   👥 Peers: {connected}/{total} conectados",
+    "totals": "\n📊 **Totales:** {connected}/{total} peers conectados"
   },
   "configurations": {
     "title": "📡 *Configuraciones*",
@@ -70,7 +105,8 @@
     "schedule_jobs": "⏰ Schedule Jobs: Gestionar trabajos programados",
     "restrictions": "🚫 Restricciones: Gestionar peers restringidos",
     "refresh": "🔄 Actualizar: Refrescar información",
-    "summary": "📋 Resumen"
+    "summary": "📋 Resumen",
+    "public_key_label": "Clave Pública"
   },
   "peers": {
     "title": "👥 *Peers*",
@@ -90,7 +126,15 @@
     "page": "Página {current} de {total}",
     "showing": "Mostrando peers {start}-{end} de {total}",
     "add": "➕ Agregar Peer",
-    "delete": "🗑 Eliminar Peer"
+    "delete": "🗑 Eliminar Peer",
+    "details_title": "📋 Detalles de Peers - {config}",
+    "peer_number": "Peer #{number}",
+    "nav_prev": "◀️ Anterior",
+    "nav_next": "Siguiente ▶️",
+    "back_menu": "⬅️ Volver al menú",
+    "deleting": "🗑 Eliminando peer...",
+    "status_connected": "✅ Conectado",
+    "status_disconnected": "❌ Desconectado"
   },
   "schedule": {
     "title": "⏰ *Schedule Jobs - {config}*",
@@ -112,7 +156,41 @@
     "delete_one_button": "🗑 Eliminar un Job",
     "invalid_number": "❌ Valor inválido. Debe ser un número entero (ej: 50).\\nPor favor, envía un número válido o escribe /cancel para cancelar.",
     "invalid_date_format": "❌ Formato de fecha inválido. Debe ser dd/mm/aaaa (ej: 25/12/2025).\\nPor favor, envía una fecha válida o escribe /cancel para cancelar.",
-    "invalid_date_value": "❌ Fecha inválida. Asegúrate de que el día, mes y año sean correctos.\\nPor favor, envía una fecha válida o escribe /cancel para cancelar."
+    "invalid_date_value": "❌ Fecha inválida. Asegúrate de que el día, mes y año sean correctos.\\nPor favor, envía una fecha válida o escribe /cancel para cancelar.",
+    "config_label": "Configuración:",
+    "peer_label": "Peer:",
+    "back_list": "⬅️ Volver a Lista",
+    "update": "🔄 Actualizar",
+    "add_data_title": "⏰ <b>Agregar límite de datos para {peer}</b>",
+    "add_data_msg": "Ingresa la cantidad de <b>GB</b> para el límite de datos:",
+    "add_data_example": "<b>Ejemplo:</b> <code>50</code> para 50 GB de límite",
+    "add_data_auto": "El bot creará automáticamente un Schedule Job RESTRICT con total_data.",
+    "send_cancel": "Envía el valor ahora o escribe /cancel para cancelar.",
+    "cancel_button": "⬅️ Cancelar",
+    "add_date_title": "⏰ *Agregar fecha de expiración para {peer}*",
+    "add_date_msg": "Ingresa la *fecha* para la expiración:",
+    "add_date_format": "*Formato:* dd/mm/aaaa (ej: `25/12/2025`)",
+    "add_date_auto": "El bot creará automáticamente un Schedule Job RESTRICT con date.",
+    "getting_jobs": "⏰ Obteniendo jobs del peer...",
+    "delete_confirm_title": "🗑 *Eliminar Schedule Job de {peer}*",
+    "delete_select": "Selecciona el job que deseas eliminar:",
+    "delete_confirm_single": "⚠️ *Confirmar eliminación de Schedule Job*",
+    "delete_confirm_msg": "¿Estás seguro de que deseas eliminar este job?",
+    "action_label": "Acción:",
+    "data_limit_label": "Límite de datos: {value} GB",
+    "expiry_date_label": "Fecha de expiración: {value}",
+    "irreversible": "⚠️ *Esta acción no se puede deshacer.*",
+    "yes_delete": "✅ Sí, eliminar",
+    "no_cancel": "❌ Cancelar",
+    "deleting": "🗑 Eliminando Schedule Job...",
+    "delete_success_title": "✅ <b>Schedule Job eliminado correctamente</b>",
+    "delete_success_msg": "El job ha sido eliminado permanentemente.",
+    "delete_permanent": "El job ha sido eliminado permanentemente.",
+    "delete_error_title": "❌ <b>Error al eliminar Schedule Job</b>",
+    "delete_error_msg": "<b>Error:</b> {message}",
+    "solutions": "<b>Posibles soluciones:</b>\n1. Intenta eliminar manualmente desde el dashboard web\n2. Verifica que el job aún exista\n3. Contacta al administrador del sistema",
+    "job_label": "Job eliminado:",
+    "job_info_label": "Job:"
   },
   "restrictions": {
     "title": "🚫 *Restricciones - {config}*",
@@ -122,6 +200,7 @@
     "restricted_list": "🚫 *Peers Restringidos - {config}*",
     "getting_restricted": "👥 Obteniendo peers restringidos...",
     "available_list": "🔒 *Restringir Peer - {config}*",
+    "available_peers": "📊 Disponibles: {count}",
     "getting_unrestricted": "🔒 Obteniendo peers...",
     "confirm_remove": "⚠️ *Confirmar Quitar Restricción*",
     "confirm_restrict": "⚠️ *Confirmar Restricción de Peer*",
@@ -129,7 +208,21 @@
     "restricting": "🔒 Restringiendo peer...",
     "finding_info": "🔍 Buscando información del peer...",
     "select_peer_unrestrict": "Selecciona un peer para quitar restricción:",
-    "select_peer_restrict": "Selecciona un peer para restringir:"
+    "select_peer_restrict": "Selecciona un peer para restringir:",
+    "confirm_title": "⚠️ *Confirmar Restricción de Peer*",
+    "confirm_message": "¿Estás seguro de que deseas restringir este peer?",
+    "status": "*Estado:*",
+    "public_key": "*Clave pública:*",
+    "warning": "⚠️ *Al restringir el peer, no podrá conectarse hasta que se quite la restricción.*",
+    "success": "✅ *Peer restringido correctamente*",
+    "success_msg": "El peer ya no podrá conectarse a {config}.",
+    "unrestrict_success": "✅ *Restricción quitada correctamente*",
+    "unrestrict_success_msg": "El peer ahora puede conectarse a {config}.",
+    "confirm_remove_message": "¿Estás seguro de que deseas quitar la restricción a este peer?",
+    "unrestrict_info": "ℹ️ *Al quitar la restricción, el peer podrá conectarse nuevamente.*",
+    "unrestrict_error": "❌ *Error al quitar restricción*",
+    "error": "❌ *Error al restringir peer*",
+    "error_msg": "*Error:* {message}"
   },
   "traffic": {
     "title": "🧹 *Limpiar Tráfico - {config}*",
@@ -141,6 +234,8 @@
     "received": "⬇️ Recibido: {value}",
     "sent": "⬆️ Enviado: {value}",
     "total": "📊 Total: {value}",
+    "confirm_message": "¿Estás seguro de que deseas resetear el contador de tráfico para este peer?",
+    "irreversible": "Esta acción no se puede deshacer y pondrá los contadores de transferencia a cero.",
     "resetting": "🧹 Reseteando contador de datos..."
   },
   "operators": {
@@ -151,7 +246,46 @@
     "total_peers": "📈 Total peers creados: {count}",
     "last_update": "📅 Última actualización: {date}",
     "detailed": "📋 **Información Detallada de Operadores**",
-    "getting_detailed": "📋 Obteniendo información detallada de operadores..."
+    "detailed_button": "📋 Operadores Detallados",
+    "getting_detailed": "📋 Obteniendo información detallada de operadores...",
+    "can_create_now": "✅ *Puede crear otro peer ahora*",
+    "can_create_in": "⏳ *Puede crear otro peer en: {time}*",
+    "cannot_create": "❌ *No puede crear más peers*",
+    "total_peers_count": "Total peers: {count}",
+    "created_at": "📅 Creado: {date}",
+    "config": "🔧 Config: {name}",
+    "endpoint": "🌐 Endpoint: `{endpoint}`",
+    "key": "🔑 Clave: `{key}`",
+    "and_more": "... y {count} más",
+    "latest_created_by": "• Último peer creado: {peer} por {operator} ({date})",
+    "last_peer": "🕒 Último peer: {name} ({date})",
+    "end_report": "📋 Fin del informe detallado."
+  },
+  "input": {
+    "invalid_name_length": "❌ Nombre inválido. Debe tener máximo 32 caracteres.\\nPor favor, envía un nombre válido o escribe /cancel para cancelar.",
+    "invalid_name_chars": "❌ Nombre inválido. Solo se permiten letras, números, guiones y guiones bajos.\\nPor favor, envía un nombre válido o escribe /cancel para cancelar.",
+    "name_accepted": "✅ Nombre aceptado: *{name}*",
+    "send_endpoint": "🌐 Ahora envía el *endpoint* para este peer:",
+    "endpoint_format": "*Formato:* `dominio.com:51820` o `IP:PUERTO`",
+    "endpoint_examples": "*Ejemplos:*\n• `vpn.midominio.com:51820`\n• `192.168.1.100:51820`\n• `servidor-vpn.com:443`",
+    "send_cancel": "Envía el endpoint ahora o escribe */cancel* para cancelar.",
+    "invalid_endpoint": "❌ Formato de endpoint inválido. Debe ser `dominio:puerto` o `IP:puerto`.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
+    "invalid_port": "❌ Puerto inválido. Debe ser un número entre 1 y 65535.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
+    "creation_cancel": "✅ Creación de peer cancelada.",
+    "schedule_cancel": "✅ Configuración de Schedule Job cancelada.",
+    "operation_cancel_user": "✅ Operación cancelada.",
+    "operation_cancel_admin": "✅ Operación cancelada. Usa /start para volver al menú principal.",
+    "operators_buttons_only": "❌ Los operadores solo pueden usar los botones del menú.\n\nPor favor, usa /start para ver el menú de opciones.",
+    "unknown_command": "No entiendo ese comando. Usa /help para ver los comandos disponibles o selecciona una opción del menú.\n\nTambién puedes usar /cancel si tienes una operación en curso.",
+    "schedule_error": "❌ Error en la configuración del Schedule Job. Por favor, cancela e intenta nuevamente.",
+    "peer_not_found": "❌ No se pudo encontrar la información del peer",
+    "creating_job": "⏰ Creando Schedule Job...",
+    "job_created_title": "✅ <b>Schedule Job creado correctamente</b>",
+    "job_created_msg": "El peer será restringido cuando se alcance el límite o la fecha.",
+    "back_schedule": "⬅️ Volver a Schedule Jobs",
+    "add_another": "➕ Agregar otro Job",
+    "field": "Campo:",
+    "value": "Valor:"
   },
   "errors": {
     "access_denied": "❌ *Acceso restringido*\n\nEsta función solo está disponible para administradores.",
@@ -190,7 +324,7 @@
   },
   "help": {
     "admin": "📚 *Ayuda para Administradores*\n\n*Comandos principales:*\n/start - Iniciar el bot y mostrar menú\n/help - Mostrar esta ayuda\n/stats - Estadísticas del sistema\n/configs - Listar configuraciones\n\n*Funciones completas:*\n• Gestionar todas las configuraciones WireGuard\n• Ver, crear, eliminar peers\n• Monitorear sistema\n• Gestionar schedule jobs\n• Controlar restricciones\n• Supervisar operadores",
-    "operator": "📚 *Ayuda para Operadores*\n\n*Tu función:*\n1. *Crear Peer Temporal:*\n   - Usa el botón '➕ Crear Peer'\n   - Proporciona un nombre\n   - El bot genera automáticamente:\n     • Claves WireGuard\n     • IP única\n     • Límite de 1 GB de datos\n     • Expiración en 24 horas\n   - Descarga el archivo .conf\n\n*Límites:*\n• ⏰ Solo 1 peer cada 24 horas\n• 📊 1 GB de datos por peer\n• ⏳ 24 horas de duración\n\n*Comandos:*\n/start - Menú principal\n/help - Esta ayuda"
+    "operator": "📚 *Ayuda para Operadores*\n\n*Tu función:*\n1. *Crear Peer Temporal:*\n   - Usa el botón '➕ Crear Peer'\n   - Proporciona un nombre\n   - El bot genera automáticamente:\n     • Claves WireGuard\n     • IP única\n     • Límite de 1 GB de datos\n     • Expiración en 24 horas\n   - Descarga la configuración\n\n*Límites:*\n• ⏰ Solo 1 peer cada 24 horas\n• 📊 1 GB de datos por peer\n• ⏳ 24 horas de duración\n\n*Comandos:*\n/start - Menú principal\n/help - Esta ayuda"
   },
   "actions": {
     "yes": "✅ Sí",
@@ -208,7 +342,9 @@
     "try_again": "🔄 Intentar de nuevo",
     "view_list": "📋 Ver lista",
     "update_list": "🔄 Actualizar lista",
-    "main_menu": "🏠 Menú principal"
+    "main_menu": "🏠 Menú principal",
+    "back_list": "⬅️ Volver a Lista",
+    "refresh": "🔄 Actualizar"
   },
   "protocols": {
     "title": "⚡ *Protocolos habilitados*",
@@ -266,6 +402,9 @@
     "can_create_later": "Puedes crear otro peer después de este tiempo.",
     "no_more_peers": "❌ *No puedes crear más peers*",
     "hours_minutes": "{hours} horas y {minutes} minutos",
-    "minutes": "{minutes} minutos"
+    "minutes": "{minutes} minutos",
+    "limit_reached": "⏰ *Límite alcanzado*",
+    "time_remaining": "⏳ Tiempo restante: *{time}*",
+    "no_more": "❌ *No puedes crear más peers*"
   }
 }

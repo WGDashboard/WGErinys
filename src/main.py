@@ -117,9 +117,20 @@ def main():
         sys.exit(1)
     
     try:
+        # Configurar request con mayores timeouts para conexiones lentas
+        from telegram.request import HTTPXRequest
+        request = HTTPXRequest(
+            connection_pool_size=8, 
+            read_timeout=60.0, 
+            write_timeout=60.0, 
+            connect_timeout=60.0,
+            pool_timeout=60.0
+        )
+
         # Crear aplicación de Telegram
         application = ApplicationBuilder() \
             .token(config.TELEGRAM_BOT_TOKEN) \
+            .request(request) \
             .post_init(post_init) \
             .post_shutdown(post_stop) \
             .build()

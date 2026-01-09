@@ -54,208 +54,99 @@ from utils import (
 logger = logging.getLogger(__name__)
 
 # ================= FUNCIONES AUXILIARES ================= #
-def format_peer_for_list(peer: Dict) -> str:
+def format_peer_for_list(peer: Dict, user_id: int) -> str:
     """Formatea un peer para la lista básica"""
-    name = peer.get('name', 'Sin nombre')
+    name = peer.get('name', t(user_id, "common.no_name"))
     latest_handshake = peer.get('latest_handshake_seconds', 0)
     status = peer.get('status', 'stopped')
     
     # Determinar estado
-    if status == 'running' and latest_handshake > 0:
-        status_emoji = "✅"
-        last_seen = format_time_ago(latest_handshake)
-    else:
-        status_emoji = "❌"
-        last_seen = "Nunca" if latest_handshake == 0 else format_time_ago(latest_handshake)
+    status_emoji = "✅" if status == 'running' and latest_handshake > 0 else "❌"
+    last_seen = format_time_ago(latest_handshake, user_id)
     
-    allowed_ip = peer.get('allowed_ip', 'N/A')
-    return f"{status_emoji} **{name}** - IP: `{allowed_ip}` - Última conexión: {last_seen}"
+    allowed_ip = peer.get('allowed_ip', t(user_id, "common.na"))
+    return f"{status_emoji} **{name}** - IP: `{allowed_ip}` - {t(user_id, 'peers.connected').split(':')[0]}: {last_seen}"
 
-def format_peer_for_detail(peer: Dict) -> str:
-    """Formatea un peer para vista detallada"""
-    lines = []
-    
-    # Información básica
-    name = peer.get('name', 'Sin nombre')
-    public_key = peer.get('id', 'N/A')
-    
-    lines.append(f"👤 Nombre: {name}")
-    lines.append(f"🔑 Clave pública: {public_key}")
-    
-    # Endpoint
-    endpoint = peer.get('endpoint', 'N/A')
-    lines.append(f"📍 Endpoint: {endpoint}")
-    
-    # IPs permitidas
-    allowed_ip = peer.get('allowed_ip', 'N/A')
-    lines.append(f"🌐 IP permitida: {allowed_ip}")
-    
-    # Estado
-    status = peer.get('status', 'stopped')
-    latest_handshake = peer.get('latest_handshake_seconds', 0)
-    
-    if status == 'running' and latest_handshake > 0:
-        lines.append(f"📊 Estado: ✅ Conectado")
-        lines.append(f"🔗 Última conexión: {format_time_ago(latest_handshake)}")
-    else:
-        lines.append(f"📊 Estado: ❌ Desconectado")
-        if latest_handshake > 0:
-            lines.append(f"🔗 Última conexión: {format_time_ago(latest_handshake)}")
-        else:
-            lines.append(f"🔗 Última conexión: Nunca")
-    
-    # Transferencias
-    transfer_received = peer.get('total_receive', 0)
-    transfer_sent = peer.get('total_sent', 0)
-    
-    lines.append(f"⬇️ Recibido: {format_bytes_human(transfer_received)}")
-    lines.append(f"⬆️ Enviado: {format_bytes_human(transfer_sent)}")
-    
-    # Keepalive (si existe)
-    keepalive = peer.get('keepalive')
-    if keepalive:
-        lines.append(f"♻️ Keepalive: {keepalive} segundos")
-    
-    # Remote endpoint
-    remote_endpoint = peer.get('remote_endpoint', 'N/A')
-    if remote_endpoint != 'N/A':
-        lines.append(f"🌍 Remote endpoint: {remote_endpoint}")
-    
-    # DNS
-    dns = peer.get('DNS', 'N/A')
-    if dns != 'N/A':
-        lines.append(f"🔗 DNS: {dns}")
-    
-    # MTU
-    mtu = peer.get('mtu', 'N/A')
-    if mtu != 'N/A':
-        lines.append(f"📡 MTU: {mtu}")
-    
-    # Jobs (trabajos/restricciones)
-    jobs = peer.get('jobs', [])
-    if jobs:
-        lines.append(f"\n⏰ Schedule Jobs activos: {len(jobs)}")
-        for job in jobs:
-            action = job.get('Action', '')
-            field = job.get('Field', '')
-            value = job.get('Value', 'N/A')
-            operator = job.get('Operator', 'lgt')
-            
-            if field == "total_data":
-                field_text = "Límite de datos (GB)"
-                value_display = f"{value} GB"
-            elif field == "date":
-                field_text = "Fecha de expiración"
-                value_display = value
-            else:
-                field_text = field
-                value_display = value
-            
-            lines.append(f"   • {action.upper()} {field_text}: {value_display}")
-    
-    return "\n".join(lines)
 
-def format_peer_for_detail_plain(peer: Dict) -> str:
-    """Formatea un peer para vista detallada SIN formato Markdown"""
-    lines = []
-    
-    # Información básica
-    name = peer.get('name', 'Sin nombre')
-    public_key = peer.get('id', 'N/A')
-    
-    lines.append(f"👤 Nombre: {name}")
-    lines.append(f"🔑 Clave pública: {public_key}")
-    
-    # Endpoint
-    endpoint = peer.get('endpoint', 'N/A')
-    lines.append(f"📍 Endpoint: {endpoint}")
-    
-    # IPs permitidas
-    allowed_ip = peer.get('allowed_ip', 'N/A')
-    lines.append(f"🌐 IP permitida: {allowed_ip}")
-    
-    # Estado
-    status = peer.get('status', 'stopped')
-    latest_handshake = peer.get('latest_handshake_seconds', 0)
-    
-    if status == 'running' and latest_handshake > 0:
-        lines.append(f"📊 Estado: ✅ Conectado")
-        lines.append(f"🔗 Última conexión: {format_time_ago(latest_handshake)}")
-    else:
-        lines.append(f"📊 Estado: ❌ Desconectado")
-        if latest_handshake > 0:
-            lines.append(f"🔗 Última conexión: {format_time_ago(latest_handshake)}")
-        else:
-            lines.append(f"🔗 Última conexión: Nunca")
-    
-    # Transferencias
-    transfer_received = peer.get('total_receive', 0)
-    transfer_sent = peer.get('total_sent', 0)
-    
-    lines.append(f"⬇️ Recibido: {format_bytes_human(transfer_received)}")
-    lines.append(f"⬆️ Enviado: {format_bytes_human(transfer_sent)}")
-    
-    # Keepalive (si existe)
-    keepalive = peer.get('keepalive')
-    if keepalive:
-        lines.append(f"♻️ Keepalive: {keepalive} segundos")
-    
-    # Remote endpoint
-    remote_endpoint = peer.get('remote_endpoint', 'N/A')
-    if remote_endpoint != 'N/A':
-        lines.append(f"🌍 Remote endpoint: {remote_endpoint}")
-    
-    # DNS
-    dns = peer.get('DNS', 'N/A')
-    if dns != 'N/A':
-        lines.append(f"🔗 DNS: {dns}")
-    
-    # MTU
-    mtu = peer.get('mtu', 'N/A')
-    if mtu != 'N/A':
-        lines.append(f"📡 MTU: {mtu}")
-    
-    # Jobs (trabajos/restricciones)
-    jobs = peer.get('jobs', [])
-    if jobs:
-        lines.append(f"\n⏰ Schedule Jobs activos: {len(jobs)}")
-        for job in jobs:
-            action = job.get('Action', '')
-            field = job.get('Field', '')
-            value = job.get('Value', 'N/A')
-            operator = job.get('Operator', 'lgt')
-            
-            if field == "total_data":
-                field_text = "Límite de datos (GB)"
-                value_display = f"{value} GB"
-            elif field == "date":
-                field_text = "Fecha de expiración"
-                value_display = value
-            else:
-                field_text = field
-                value_display = value
-            
-            lines.append(f"   • {action.upper()} {field_text}: {value_display}")
-    
-    return "\n".join(lines)
 
-def format_schedule_job_for_list(job: Dict) -> str:
+def format_schedule_job_for_list(job: Dict, user_id: int) -> str:
     """Formatea un schedule job para la lista"""
     action = job.get('Action', 'desconocido')
     field = job.get('Field', 'desconocido')
-    value = job.get('Value', 'N/A')
+    value = job.get('Value', t(user_id, "common.na"))
     
     if field == "total_data":
-        field_text = "Límite de datos (GB)"
+        field_text = t(user_id, "schedule.data_limit")
         value_display = f"{value} GB"
     elif field == "date":
-        field_text = "Fecha de expiración"
+        field_text = t(user_id, "schedule.expiry_date")
         value_display = value
     else:
         field_text = field
         value_display = value
     
     return f"{action.upper()} {field_text}: {value_display}"
+
+def format_peer_for_detail(peer: Dict, user_id: int) -> str:
+    """Formatea un peer para vista detallada (con Markdown)"""
+    name = peer.get('name', t(user_id, "common.no_name"))
+    status = peer.get('status', 'stopped')
+    latest_handshake = peer.get('latest_handshake_seconds', 0)
+    allowed_ip = peer.get('allowed_ip', t(user_id, "common.na"))
+    endpoint = peer.get('endpoint', t(user_id, "common.na"))
+    transfer_rx = peer.get('transfer_rx', 0)
+    transfer_tx = peer.get('transfer_tx', 0)
+    
+    status_emoji = "✅" if status == 'running' and latest_handshake > 0 else "❌"
+    status_text = t(user_id, "peers.status_connected") if status == 'running' and latest_handshake > 0 else t(user_id, "peers.status_disconnected")
+    
+    last_seen = format_time_ago(latest_handshake, user_id)
+    
+    # Formatear transferencia
+    def format_bytes(size):
+        power = 2**10
+        n = 0
+        power_labels = {0 : '', 1: 'K', 2: 'M', 3: 'G', 4: 'T'}
+        while size > power:
+            size /= power
+            n += 1
+        return f"{size:.2f} {power_labels[n]}B"
+        
+    rx_fmt = format_bytes(transfer_rx)
+    tx_fmt = format_bytes(transfer_tx)
+    
+    lines = [
+        f"{status_emoji} *{name}*",
+        f"IP: `{allowed_ip}`",
+        f"{t(user_id, 'restrictions.status')}: {status_text}",
+        f"{t(user_id, 'peers.connected').split(':')[0]}: {last_seen}",
+        f"{t(user_id, 'traffic.received')}: {rx_fmt}",
+        f"{t(user_id, 'traffic.sent')}: {tx_fmt}",
+        f"Endpoint: `{endpoint}`"
+    ]
+    
+    return "\n".join(lines)
+
+def format_peer_for_detail_plain(peer: Dict, user_id: int) -> str:
+    """Formatea un peer para vista detallada (texto plano)"""
+    name = peer.get('name', t(user_id, "common.no_name"))
+    status = peer.get('status', 'stopped')
+    latest_handshake = peer.get('latest_handshake_seconds', 0)
+    allowed_ip = peer.get('allowed_ip', t(user_id, "common.na"))
+    
+    status_emoji = "✅" if status == 'running' and latest_handshake > 0 else "❌"
+    status_text = t(user_id, "peers.status_connected") if status == 'running' and latest_handshake > 0 else t(user_id, "peers.status_disconnected")
+    
+    last_seen = format_time_ago(latest_handshake, user_id)
+    
+    lines = [
+        f"{status_emoji} {name}",
+        f"IP: {allowed_ip}",
+        f"Status: {status_text}",
+        f"Last see: {last_seen}"
+    ]
+    
+    return "\n".join(lines)
 
 # ================= GENERACIÓN DE CLAVES ================= #
 def generate_wireguard_keys():
@@ -441,7 +332,7 @@ async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     
     status_data = result.get("data", {})
-    formatted_text = format_system_status(status_data)
+    formatted_text = format_system_status(status_data, user_id)
     
     await update.message.reply_text(
         formatted_text,
@@ -921,7 +812,7 @@ async def handle_restricted_peers_list(query, context: CallbackContext, config_n
     message = t(user_id, "restrictions.restricted_list", config=config_name) + "\n\n"
     message += f"📊 Total: {total_peers}\n"
     message += t(user_id, "configurations.page", current=page + 1, total=total_pages) + "\n\n"
-    message += "Selecciona un peer para quitar restricción:"
+    message += t(user_id, "restrictions.select_peer_unrestrict")
     
     await query.edit_message_text(
         message,
@@ -975,9 +866,9 @@ async def handle_unrestricted_peers_list(query, context: CallbackContext, config
     keyboard = paginated_unrestricted_peers_menu(unrestricted_peers, config_name, page, user_id)
     
     message = t(user_id, "restrictions.available_list", config=config_name) + "\n\n"
-    message += f"📊 Disponibles: {total_peers}\n"
+    message += t(user_id, "restrictions.available_peers", count=total_peers) + "\n"
     message += t(user_id, "configurations.page", current=page + 1, total=total_pages) + "\n\n"
-    message += "Selecciona un peer para restringir:"
+    message += t(user_id, "restrictions.select_peer_restrict")
     
     await query.edit_message_text(
         message,
@@ -1151,19 +1042,19 @@ async def handle_unrestrict_confirm(query, context: CallbackContext, config_name
         
         allowed_ip = peer_info.get('allowed_ip', 'N/A')
         
-        message = f"⚠️ *Confirmar Quitar Restricción*\n\n"
-        message += f"¿Estás seguro de que deseas quitar la restricción a este peer?\n\n"
-        message += f"*Peer:* {peer_name}\n"
-        message += f"*Configuración:* {config_name}\n"
+        message = f"⚠️ *{t(user_id, 'restrictions.confirm_remove')}*\n\n"
+        message += f"{t(user_id, 'restrictions.confirm_remove_message')}\n\n"
+        message += f"*{t(user_id, 'schedule.peer_label')}* {peer_name}\n"
+        message += f"*{t(user_id, 'schedule.config_label')}* {config_name}\n"
         message += f"*IP:* `{allowed_ip}`\n"
-        message += f"*Clave pública:* `{public_key[:30]}...`\n\n"
-        message += "ℹ️ *Al quitar la restricción, el peer podrá conectarse nuevamente.*"
+        message += f"*{t(user_id, 'configurations.public_key_label')}* `{public_key[:30]}...`\n\n"
+        message += t(user_id, "restrictions.unrestrict_info")
         
         # Codificar la clave pública completa
         from keyboards import safe_callback_data
         safe_public_key = safe_callback_data(public_key)
         
-        keyboard = confirmation_menu(config_name, safe_public_key, "unrestrict", "Quitar Restricción")
+        keyboard = confirmation_menu(config_name, safe_public_key, "unrestrict", t(user_id, "restrictions.remove_restriction_button", default="Quitar Restricción"))
         
         await query.edit_message_text(
             message,
@@ -1180,23 +1071,24 @@ async def handle_unrestrict_confirm(query, context: CallbackContext, config_name
 
 async def handle_unrestrict_execute(query, config_name: str, public_key: str):
     """Ejecuta la acción de quitar restricción a un peer"""
-    await query.edit_message_text(f"🔄 Quitando restricción al peer...")
+    user_id = query.from_user.id
+    await query.edit_message_text(t(user_id, "restrictions.removing"))
     
     result = api_client.allow_access_peer(config_name, public_key)
     
     if result.get("status"):
         await query.edit_message_text(
-            f"✅ *Restricción quitada correctamente*\n\n"
-            f"El peer ahora puede conectarse a {config_name}.",
-            reply_markup=back_button(f"restricted_peers:{config_name}:0"),
+            f"{t(user_id, 'restrictions.unrestrict_success')}\n\n"
+            f"{t(user_id, 'restrictions.unrestrict_success_msg', config=config_name)}",
+            reply_markup=back_button(f"restricted_peers:{config_name}:0", user_id),
             parse_mode="Markdown"
         )
     else:
         error_msg = result.get('message', 'Error desconocido')
         await query.edit_message_text(
-            f"❌ *Error al quitar restricción*\n\n"
-            f"*Error:* {error_msg}",
-            reply_markup=back_button(f"restricted_peers:{config_name}:0"),
+            f"{t(user_id, 'restrictions.unrestrict_error')}\n\n"
+            f"*{t(user_id, 'errors.error_label')}:* {error_msg}",
+            reply_markup=back_button(f"restricted_peers:{config_name}:0", user_id),
             parse_mode="Markdown"
         )
 
@@ -1293,22 +1185,23 @@ async def handle_reset_traffic_confirm(query, config_name: str, peer_index: int,
     total_data = format_bytes_human(total_receive + total_sent)
     
     # Usar HTML para el formato (más robusto que Markdown)
+    # Usar HTML para el formato (más robusto que Markdown)
     message = f"⚠️ <b>{t(user_id, 'traffic.confirm')}</b>\n\n"
-    message += f"¿Estás seguro de que deseas resetear el contador de datos de este peer?\n\n"
-    message += f"<b>Peer:</b> {peer_name_safe}\n"
-    message += f"<b>Configuración:</b> {config_name_safe}\n"
+    message += f"{t(user_id, 'traffic.confirm_message')}\n\n"
+    message += f"<b>{t(user_id, 'schedule.peer_label')}</b> {peer_name_safe}\n"
+    message += f"<b>{t(user_id, 'schedule.config_label')}</b> {config_name_safe}\n"
     message += f"<b>{t(user_id, 'traffic.current_data')}</b>\n"
     message += f"  ⬇️ {t(user_id, 'traffic.received', value=format_bytes_human(total_receive))}\n"
     message += f"  ⬆️ {t(user_id, 'traffic.sent', value=format_bytes_human(total_sent))}\n"
     message += f"  📊 {t(user_id, 'traffic.total', value=total_data)}\n\n"
-    message += f"<b>Clave pública:</b> <code>{public_key_short_safe}</code>\n\n"
-    message += "⚠️ <b>Esta acción reseteará el contador de datos del peer a cero.</b>"
+    message += f"<b>{t(user_id, 'configurations.public_key_label')}:</b> <code>{public_key_short_safe}</code>\n\n"
+    message += f"⚠️ <b>{t(user_id, 'traffic.irreversible')}</b>"
     
     # Crear teclado directamente sin usar confirmation_menu
     keyboard = InlineKeyboardMarkup([
         [
             InlineKeyboardButton(
-                t(user_id, "actions.yes") + ", " + t(user_id, "actions.clean_traffic").lower(),
+                t(user_id, "actions.yes") + ", " + t(user_id, "actions.clean_traffic"),
                 callback_data=f"reset_traffic_final:{config_name}:{peer_index}:{page}"
             ),
             InlineKeyboardButton(
@@ -1513,22 +1406,24 @@ async def handle_restrict_confirm(query, context: CallbackContext, config_name: 
         
         allowed_ip = peer_info.get('allowed_ip', 'N/A')
         status = peer_info.get('status', 'stopped')
-        status_text = "✅ Conectado" if status == 'running' else "❌ Desconectado"
+        status_text = t(user_id, "status.connected") if status == 'running' else t(user_id, "status.disconnected")
         
-        message = f"⚠️ *Confirmar Restricción de Peer*\n\n"
-        message += f"¿Estás seguro de que deseas restringir este peer?\n\n"
-        message += f"*Peer:* {peer_name}\n"
-        message += f"*Configuración:* {config_name}\n"
-        message += f"*IP:* `{allowed_ip}`\n"
-        message += f"*Estado:* {status_text}\n"
-        message += f"*Clave pública:* `{public_key[:30]}...`\n\n"
-        message += "⚠️ *Al restringir el peer, no podrá conectarse hasta que se quite la restricción.*"
+        # Construir mensaje de confirmación
+        message = f"{t(user_id, 'restrictions.confirm_title')}\n\n"
+        message += f"{t(user_id, 'restrictions.confirm_message')}\n\n"
+        message += f"*{t(user_id, 'schedule.peer_label')}* {peer_name}\n"
+        message += f"*{t(user_id, 'schedule.config_label')}* {config_name}\n"
+        message += f"*{t(user_id, 'restrictions.ip')}* `{allowed_ip}`\n"
+        message += f"*{t(user_id, 'restrictions.status')}* {status_text}\n"
+        message += f"*{t(user_id, 'restrictions.public_key')}* `{public_key[:30]}...`\n\n"
+        message += t(user_id, 'restrictions.warning')
         
         # Codificar la clave pública completa
         from keyboards import safe_callback_data
         safe_public_key = safe_callback_data(public_key)
         
-        keyboard = confirmation_menu(config_name, safe_public_key, "restrict", "Restringir")
+        # Teclado de confirmación
+        keyboard = confirmation_menu(config_name, safe_public_key, "restrict", t(user_id, "actions.restrict"), user_id=user_id)
         
         await query.edit_message_text(
             message,
@@ -1539,29 +1434,30 @@ async def handle_restrict_confirm(query, context: CallbackContext, config_name: 
     except Exception as e:
         logger.error(f"Error en confirmación de restricción: {str(e)}")
         await query.edit_message_text(
-            f"❌ Error al procesar la solicitud: {str(e)}",
-            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0")
+            f"❌ {t(user_id, 'errors.request_processing_error', message=str(e))}",
+            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0", user_id)
         )
 
 async def handle_restrict_execute(query, config_name: str, public_key: str):
     """Ejecuta la acción de restringir un peer"""
-    await query.edit_message_text(f"🔄 Restringiendo peer...")
+    user_id = query.from_user.id
+    await query.edit_message_text(t(user_id, "restrictions.restricting"))
     
     result = api_client.restrict_peer(config_name, public_key)
     
     if result.get("status"):
         await query.edit_message_text(
-            f"✅ *Peer restringido correctamente*\n\n"
-            f"El peer ya no podrá conectarse a {config_name}.",
-            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0"),
+            f"{t(user_id, 'restrictions.success')}\n\n"
+            f"{t(user_id, 'restrictions.success_msg', config=config_name)}",
+            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0", user_id),
             parse_mode="Markdown"
         )
     else:
         error_msg = result.get('message', 'Error desconocido')
         await query.edit_message_text(
-            f"❌ *Error al restringir peer*\n\n"
-            f"*Error:* {error_msg}",
-            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0"),
+            f"{t(user_id, 'restrictions.error')}\n\n"
+            f"{t(user_id, 'restrictions.error_msg', message=error_msg)}",
+            reply_markup=back_button(f"restrict_peer_menu:{config_name}:0", user_id),
             parse_mode="Markdown"
         )
 
@@ -1636,19 +1532,19 @@ async def handle_configs(query, page: int = 0):
 async def handle_configs_summary(query):
     """Muestra un resumen de todas las configuraciones"""
     user_id = query.from_user.id
-    await query.edit_message_text("📊 Obteniendo resumen de configuraciones...")
+    await query.edit_message_text(t(user_id, "configurations.getting_summary"))
     
     result = api_client.get_configurations()
     
     if not result.get("status"):
         await query.edit_message_text(
-            f"❌ Error: {result.get('message', 'Error desconocido')}",
+            f"❌ {t(user_id, 'errors.api_error', message=result.get('message', 'Error desconocido'))}",
             reply_markup=refresh_button("configs_summary", user_id)
         )
         return
     
     configs = result.get("data", [])
-    formatted_text = format_config_summary(configs)
+    formatted_text = format_config_summary(configs, user_id)
     
     await query.edit_message_text(
         formatted_text,
@@ -1658,8 +1554,9 @@ async def handle_configs_summary(query):
 
 async def show_configurations(update: Update, context: ContextTypes.DEFAULT_TYPE, page: int = 0):
     """Función auxiliar para mostrar menú de configuraciones"""
+    user_id = update.from_user.id if hasattr(update, 'message') else update.callback_query.from_user.id
     if hasattr(update, 'message'):
-        await update.message.reply_text("📡 Obteniendo configuraciones...")
+        await update.message.reply_text(t(user_id, "configurations.getting"))
         query = update
         is_message = True
     else:
@@ -1669,7 +1566,7 @@ async def show_configurations(update: Update, context: ContextTypes.DEFAULT_TYPE
     result = api_client.get_configurations()
     
     if not result.get("status"):
-        error_msg = f"❌ Error: {result.get('message', 'Error desconocido')}"
+        error_msg = f"❌ {t(user_id, 'errors.api_error', message=result.get('message', 'Error desconocido'))}"
         if is_message:
             await update.message.reply_text(error_msg)
         else:
@@ -1679,22 +1576,22 @@ async def show_configurations(update: Update, context: ContextTypes.DEFAULT_TYPE
     configs = result.get("data", [])
     
     if not configs:
-        no_configs_msg = "⚠️ No hay configuraciones WireGuard disponibles"
+        no_configs_msg = t(user_id, "errors.no_configs_available")
         if is_message:
             await update.message.reply_text(no_configs_msg)
         else:
             await query.edit_message_text(no_configs_msg)
         return
     
-    keyboard = paginated_configs_menu(configs, page)
+    keyboard = paginated_configs_menu(configs, page, user_id)
     
     total_configs = len(configs)
     total_pages = (total_configs - 1) // 8 + 1
     
-    message = f"📡 *Configuraciones disponibles*\n"
-    message += f"Página {page + 1} de {total_pages}\n"
-    message += f"Total: {total_configs} configuraciones\n\n"
-    message += "Selecciona una configuración para ver más opciones:"
+    message = f"{t(user_id, 'configurations.available_configs')}\n"
+    message += f"{t(user_id, 'configurations.page', current=page + 1, total=total_pages)}\n"
+    message += f"{t(user_id, 'configurations.total_count', count=total_configs)}\n\n"
+    message += t(user_id, "configurations.select_config_options")
     
     if is_message:
         await update.message.reply_text(message, reply_markup=keyboard, parse_mode="Markdown")
@@ -1732,7 +1629,7 @@ async def handle_config_detail(query, config_name: str):
     
     message = t(user_id, "configurations.detail", name=config_name) + "\n\n"
     message += t(user_id, "configurations.port", port=listen_port) + "\n"
-    message += f"🔑 Clave pública: `{public_key[:30]}...`\n"
+    message += f"🔑 {t(user_id, 'configurations.public_key_label')}: `{public_key[:30]}...`\n"
     message += t(user_id, "configurations.peers", connected=connected_peers, total=total_peers) + "\n"
     message += t(user_id, "configurations.restricted", count=restricted_count) + "\n\n"
     message += t(user_id, "configurations.options") + "\n"
@@ -1764,7 +1661,7 @@ async def handle_operator_download_template(query, context: CallbackContext, con
         if not config_result.get("status"):
             await query.edit_message_text(
                 t(user_id, "errors.config_info_error"),
-                reply_markup=operator_main_menu()
+                reply_markup=operator_main_menu(user_id)
             )
             return
         
@@ -1825,9 +1722,9 @@ async def handle_operator_download_template(query, context: CallbackContext, con
     except Exception as e:
         logger.error(f"Error al descargar plantilla para operador: {str(e)}")
         await query.edit_message_text(
-            f"❌ *Error al generar plantilla*\n\n"
-            f"*Error:* {str(e)}",
-            reply_markup=operator_main_menu(),
+            f"❌ {t(user_id, 'operator.template_error')}\n\n"
+            f"*{t(user_id, 'errors.error_label')}* {str(e)}",
+            reply_markup=operator_main_menu(user_id),
             parse_mode="Markdown"
         )
 
@@ -1838,14 +1735,15 @@ async def handle_peers_detailed(query, config_name: str):
 
 async def handle_peers_detailed_paginated(query, config_name: str, page: int = 0):
     """Muestra información detallada de peers paginada - VERSIÓN SIN FORMATO"""
-    await query.edit_message_text(f"📋 Preparando detalles paginados...")
+    user_id = query.from_user.id
+    await query.edit_message_text(t(user_id, "peers.preparing_details"))
     
     result = api_client.get_peers(config_name)
     
     if not result.get("status"):
         await query.edit_message_text(
-            f"❌ Error: {result.get('message', 'Error desconocido')}",
-            reply_markup=back_button(f"cfg:{config_name}")
+            f"❌ {t(user_id, 'errors.api_error', message=result.get('message', 'Error desconocido'))}",
+            reply_markup=back_button(f"cfg:{config_name}", user_id)
         )
         return
     
@@ -1853,14 +1751,15 @@ async def handle_peers_detailed_paginated(query, config_name: str, page: int = 0
     
     if not peers:
         await query.edit_message_text(
-            f"⚠️ No hay peers en {config_name}",
-            reply_markup=back_button(f"cfg:{config_name}")
+            t(user_id, "peers.no_peers_in_config", config=config_name),
+            reply_markup=back_button(f"cfg:{config_name}", user_id)
         )
         return
     
     # Mostrar 2 peers por página para no exceder el límite
     peers_per_page = 2
-    total_pages = (len(peers) + peers_per_page - 1) // peers_per_page
+    total_peers = len(peers)
+    total_pages = (total_peers + peers_per_page - 1) // peers_per_page
     
     if page >= total_pages:
         page = total_pages - 1
@@ -1868,17 +1767,17 @@ async def handle_peers_detailed_paginated(query, config_name: str, page: int = 0
         page = 0
     
     start_idx = page * peers_per_page
-    end_idx = min(start_idx + peers_per_page, len(peers))
+    end_idx = min(start_idx + peers_per_page, total_peers)
     page_peers = peers[start_idx:end_idx]
     
     # Construir mensaje para esta página - SIN FORMATO MARKDOWN
-    message = f"📋 Detalles de Peers - {config_name}\n\n"
-    message += f"Página {page + 1} de {total_pages}\n"
-    message += f"Mostrando peers {start_idx + 1}-{end_idx} de {len(peers)}\n\n"
+    message = f"{t(user_id, 'peers.details_title', config=config_name)}\n\n"
+    message += f"{t(user_id, 'peers.page', current=page+1, total=total_pages)}\n"
+    message += f"{t(user_id, 'peers.showing', start=start_idx+1, end=min(end_idx, total_peers), total=total_peers)}\n\n"
     
     for i, peer in enumerate(page_peers, start_idx + 1):
         message += f"Peer #{i}\n"
-        message += format_peer_for_detail_plain(peer)  # Usar versión sin formato
+        message += format_peer_for_detail_plain(peer, user_id)  # Usar versión sin formato
         message += "\n" + "─" * 30 + "\n\n"
     
     # Crear teclado de navegación
@@ -1888,12 +1787,12 @@ async def handle_peers_detailed_paginated(query, config_name: str, page: int = 0
     nav_buttons = []
     if page > 0:
         nav_buttons.append(
-            InlineKeyboardButton("◀️ Anterior", callback_data=f"peers_detailed_paginated:{config_name}:{page-1}")
+            InlineKeyboardButton(t(user_id, "peers.nav_prev"), callback_data=f"peers_detailed_paginated:{config_name}:{page-1}")
         )
     
     if page < total_pages - 1:
         nav_buttons.append(
-            InlineKeyboardButton("Siguiente ▶️", callback_data=f"peers_detailed_paginated:{config_name}:{page+1}")
+            InlineKeyboardButton(t(user_id, "peers.nav_next"), callback_data=f"peers_detailed_paginated:{config_name}:{page+1}")
         )
     
     if nav_buttons:
@@ -1905,7 +1804,7 @@ async def handle_peers_detailed_paginated(query, config_name: str, page: int = 0
     # ])
     
     keyboard.append([
-        InlineKeyboardButton("⬅️ Volver al menú", callback_data=f"cfg:{config_name}")
+        InlineKeyboardButton(t(user_id, "peers.back_menu"), callback_data=f"cfg:{config_name}")
     ])
     
     await query.edit_message_text(
@@ -2021,7 +1920,7 @@ async def handle_delete_peer_confirm(query, config_name: str, peer_index: str):
         message = t(user_id, "peers.confirm_delete") + "\n\n"
         message += t(user_id, "peers.confirm_delete_message") + "\n\n"
         message += t(user_id, "peers.config", config=config_name) + "\n"
-        message += f"*Peer:* {peer_name}\n"
+        message += f"*{t(user_id, 'schedule.peer_label')}* {peer_name}\n"
         message += t(user_id, "peers.public_key", key=peer_key[:30]) + "\n\n"
         message += t(user_id, "peers.irreversible")
         
@@ -2111,23 +2010,23 @@ async def handle_add_peer(query, context: CallbackContext, config_name: str):
                 minutes = int((remaining.total_seconds() % 3600) // 60)
                 
                 if hours > 0:
-                    time_msg = f"{hours} horas y {minutes} minutos"
+                    time_msg = f"{hours} {t(user_id, 'time.hours')} {t(user_id, 'time.and')} {minutes} {t(user_id, 'time.minutes')}"
                 else:
-                    time_msg = f"{minutes} minutos"
+                    time_msg = f"{minutes} {t(user_id, 'time.minutes')}"
                 
                 await query.edit_message_text(
-                    f"⏰ *Límite alcanzado*\n\n"
+                    f"⏰ {t(user_id, 'operator.limit_reached')}\n\n"
                     f"{error_msg}\n\n"
-                    f"⏳ Tiempo restante: *{time_msg}*\n\n"
-                    f"Puedes crear otro peer después de este tiempo.",
-                    reply_markup=operator_main_menu(),
+                    f"⏳ {t(user_id, 'operator.time_remaining')}: *{time_msg}*\n\n"
+                    f"{t(user_id, 'operator.create_peer_after_time')}",
+                    reply_markup=operator_main_menu(user_id),
                     parse_mode="Markdown"
                 )
             else:
                 await query.edit_message_text(
-                    f"❌ *No puedes crear más peers*\n\n"
+                    f"❌ {t(user_id, 'operator.cannot_create_more_peers')}\n\n"
                     f"{error_msg}",
-                    reply_markup=operator_main_menu(),
+                    reply_markup=operator_main_menu(user_id),
                     parse_mode="Markdown"
                 )
             return
@@ -2182,9 +2081,9 @@ async def handle_add_peer(query, context: CallbackContext, config_name: str):
     message += send_now
     
     if is_operator(user_id):
-        keyboard = [[InlineKeyboardButton("⬅️ Cancelar", callback_data="operator_main_menu")]]
+        keyboard = [[InlineKeyboardButton(t(user_id, "actions.cancel"), callback_data="operator_main_menu")]]
     else:
-        keyboard = [[InlineKeyboardButton("⬅️ Cancelar", callback_data=f"cfg:{config_name}")]]
+        keyboard = [[InlineKeyboardButton(t(user_id, "actions.cancel"), callback_data=f"cfg:{config_name}")]]
     
     await query.edit_message_text(
         message,
@@ -2219,7 +2118,7 @@ async def handle_download_peer_config(query, context: CallbackContext, peer_hash
         if not peer_data:
             await query.edit_message_text(
                 t(user_id, "errors.no_peer_info"),
-                reply_markup=operator_main_menu() if is_operator(user_id) else main_menu(is_admin(user_id), is_operator(user_id))
+                reply_markup=operator_main_menu(user_id) if is_operator(user_id) else main_menu(is_admin(user_id), is_operator(user_id), user_id)
             )
             return
         
@@ -2248,7 +2147,7 @@ async def handle_download_peer_config(query, context: CallbackContext, peer_hash
         if not config_result.get("status"):
             await query.edit_message_text(
                 t(user_id, "errors.config_info_error"),
-                reply_markup=operator_main_menu() if is_operator(user_id) else back_button(f"cfg:{config_name}")
+                reply_markup=operator_main_menu(user_id) if is_operator(user_id) else back_button(f"cfg:{config_name}", user_id)
             )
             return
         
@@ -2259,7 +2158,7 @@ async def handle_download_peer_config(query, context: CallbackContext, peer_hash
         if not server_public_key:
             await query.edit_message_text(
                 t(user_id, "errors.server_key_error"),
-                reply_markup=operator_main_menu() if is_operator(user_id) else back_button(f"cfg:{config_name}")
+                reply_markup=operator_main_menu(user_id) if is_operator(user_id) else back_button(f"cfg:{config_name}", user_id)
             )
             return
         
@@ -2331,7 +2230,7 @@ PersistentKeepalive = 21"""
         logger.error(f"Error al descargar configuración: {str(e)}")
         await query.edit_message_text(
             t(user_id, "operator.download_error", message=str(e)),
-            reply_markup=operator_main_menu() if is_operator(user_id) else back_button("main_menu"),
+            reply_markup=operator_main_menu(user_id) if is_operator(user_id) else back_button("main_menu", user_id),
             parse_mode="Markdown"
         )
 
@@ -2346,7 +2245,7 @@ async def handle_schedule_jobs_menu(query, context: CallbackContext, config_name
         error_msg = t(user_id, "errors.api_error", message=result.get('message'))
         await query.edit_message_text(
             error_msg,
-            reply_markup=back_button(f"cfg:{config_name}")
+            reply_markup=back_button(f"cfg:{config_name}", user_id)
         )
         return
     
@@ -2356,7 +2255,7 @@ async def handle_schedule_jobs_menu(query, context: CallbackContext, config_name
         no_peers_text = t(user_id, "errors.no_peers", config=config_name)
         await query.edit_message_text(
             no_peers_text,
-            reply_markup=back_button(f"cfg:{config_name}")
+            reply_markup=back_button(f"cfg:{config_name}", user_id)
         )
         return
     
@@ -2402,7 +2301,7 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
         error_msg = t(user_id, "errors.api_error", message=result.get('message'))
         await query.edit_message_text(
             error_msg,
-            reply_markup=back_button(f"schedule_jobs_menu:{config_name}")
+            reply_markup=back_button(f"schedule_jobs_menu:{config_name}", user_id)
         )
         return
     
@@ -2411,7 +2310,7 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
     if peer_index < 0 or peer_index >= len(peers):
         await query.edit_message_text(
             t(user_id, "errors.invalid_index"),
-            reply_markup=back_button(f"schedule_jobs_menu:{config_name}")
+            reply_markup=back_button(f"schedule_jobs_menu:{config_name}", user_id)
         )
         return
     
@@ -2434,15 +2333,15 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
     # Usar HTML en lugar de Markdown
     title_text = t(user_id, "schedule.for_peer", peer=peer_name_escaped)
     message = f"<b>{title_text}</b>\n\n"
-    message += f"<b>Configuración:</b> {config_name_escaped}\n"
-    message += f"<b>Peer:</b> {peer_name_escaped}\n\n"
+    message += f"<b>{t(user_id, 'schedule.config_label')}:</b> {config_name_escaped}\n"
+    message += f"<b>{t(user_id, 'schedule.peer_label')}:</b> {peer_name_escaped}\n\n"
     
     if jobs:
         active_jobs_text = t(user_id, "schedule.active_jobs", count=len(jobs))
         message += f"<b>{active_jobs_text}</b>\n\n"
         for i, job in enumerate(jobs, 1):
             # También escapar el texto del job
-            job_text = html.escape(format_schedule_job_for_list(job))
+            job_text = html.escape(format_schedule_job_for_list(job, user_id))
             message += f"{i}. {job_text}\n"
         message += "\n"
     else:
@@ -2475,8 +2374,8 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
     
     # Botones de navegación
     keyboard.append([
-        InlineKeyboardButton("⬅️ Volver a Lista", callback_data=f"schedule_jobs_menu:{config_name}"),
-        InlineKeyboardButton("🔄 Actualizar", callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
+        InlineKeyboardButton(t(user_id, "schedule.back_list"), callback_data=f"schedule_jobs_menu:{config_name}"),
+        InlineKeyboardButton(t(user_id, "schedule.update"), callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
     ])
     
     await query.edit_message_text(
@@ -2487,6 +2386,7 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
 
 async def handle_add_schedule_job_data(query, context: CallbackContext, config_name: str, peer_index: str):
     """Pide el valor para agregar un límite de datos en GB"""
+    user_id = query.from_user.id
     idx = int(peer_index)
     
     # Obtener información del peer
@@ -2495,16 +2395,16 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
         result = api_client.get_peers(config_name)
         if not result.get("status"):
             await query.edit_message_text(
-                f"❌ Error al obtener información del peer: {result.get('message')}",
-                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}")
+                f"❌ {t(user_id, 'errors.get_peer_info_error', message=result.get('message'))}",
+                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
             )
             return
         
         peers = result.get("data", [])
         if idx < 0 or idx >= len(peers):
             await query.edit_message_text(
-                f"❌ Índice de peer inválido",
-                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}")
+                f"❌ {t(user_id, 'errors.invalid_index')}",
+                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
             )
             return
         
@@ -2525,16 +2425,16 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
     context.user_data['schedule_job_type'] = 'data'  # Tipo: data (total_data)
     
     # CORREGIDO: Usar HTML para evitar problemas con caracteres especiales en el nombre del peer
-    message = f"⏰ <b>Agregar límite de datos para {peer_name}</b>\n\n"
-    message += "Ingresa la cantidad de <b>GB</b> para el límite de datos:\n\n"
-    message += "<b>Ejemplo:</b> <code>50</code> para 50 GB de límite\n\n"
-    message += "El bot creará automáticamente un Schedule Job RESTRICT con total_data.\n\n"
-    message += "Envía el número ahora o escribe /cancel para cancelar."
+    message = f"⏰ <b>{t(user_id, 'schedule.add_data_title', peer=peer_name)}</b>\n\n"
+    message += t(user_id, "schedule.add_data_msg") + "\n\n"
+    message += t(user_id, "schedule.add_data_example") + "\n\n"
+    message += t(user_id, "schedule.add_data_auto") + "\n\n"
+    message += t(user_id, "schedule.send_cancel")
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
     
-    keyboard = [[InlineKeyboardButton("⬅️ Cancelar", callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
+    keyboard = [[InlineKeyboardButton(t(user_id, "schedule.cancel_button"), callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
     
     await query.edit_message_text(
         message,
@@ -2544,6 +2444,7 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
 
 async def handle_add_schedule_job_date(query, context: CallbackContext, config_name: str, peer_index: str):
     """Pide la fecha para agregar una fecha de expiración"""
+    user_id = query.from_user.id
     idx = int(peer_index)
     
     # Obtener información del peer
@@ -2552,16 +2453,16 @@ async def handle_add_schedule_job_date(query, context: CallbackContext, config_n
         result = api_client.get_peers(config_name)
         if not result.get("status"):
             await query.edit_message_text(
-                f"❌ Error al obtener información del peer: {result.get('message')}",
-                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}")
+                f"❌ {t(user_id, 'errors.get_peer_info_error', message=result.get('message'))}",
+                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
             )
             return
         
         peers = result.get("data", [])
         if idx < 0 or idx >= len(peers):
             await query.edit_message_text(
-                f"❌ Índice de peer inválido",
-                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}")
+                f"❌ {t(user_id, 'errors.invalid_index')}",
+                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
             )
             return
         
@@ -2581,34 +2482,35 @@ async def handle_add_schedule_job_date(query, context: CallbackContext, config_n
     context.user_data['schedule_job_public_key'] = peer_data['public_key']
     context.user_data['schedule_job_type'] = 'date'  # Tipo: date
     
-    # CORREGIDO: Usar HTML o texto plano para evitar problemas de Markdown
-    message = f"⏰ *Agregar fecha de expiración para {peer_name}*\n\n"
-    message += "Ingresa la *fecha* para la expiración:\n\n"
-    message += "*Formato:* dd/mm/aaaa (ej: `25/12/2025`)\n\n"
-    message += "El bot creará automáticamente un Schedule Job RESTRICT con date.\n\n"
-    message += "Envía la fecha ahora o escribe /cancel para cancelar."
+    # CORREGIDO: Usar HTML para consistencia con el otro handler
+    message = f"⏰ <b>{t(user_id, 'schedule.add_date_title', peer=peer_name)}</b>\n\n"
+    message += t(user_id, "schedule.add_date_msg") + "\n\n"
+    message += t(user_id, "schedule.add_date_format") + "\n\n"
+    message += t(user_id, "schedule.add_date_auto") + "\n\n"
+    message += t(user_id, "schedule.send_cancel")
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
     
-    keyboard = [[InlineKeyboardButton("⬅️ Cancelar", callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
+    keyboard = [[InlineKeyboardButton(t(user_id, "schedule.cancel_button"), callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
     
     await query.edit_message_text(
         message,
         reply_markup=InlineKeyboardMarkup(keyboard),
-        parse_mode="Markdown"
+        parse_mode="HTML"  # Changed from Markdown to HTML for consistency
     )
 
 async def handle_schedule_jobs_list(query, context: CallbackContext, config_name: str, peer_index: str, page: int = 0):
     """Muestra la lista paginada de Schedule Jobs"""
-    await query.edit_message_text(f"⏰ Obteniendo jobs del peer...")
+    user_id = query.from_user.id
+    await query.edit_message_text(t(user_id, "schedule.getting_peer_jobs"))
     
     # Obtener información del peer
     result = api_client.get_peers(config_name)
     if not result.get("status"):
         await query.edit_message_text(
-            f"❌ Error al obtener información del peer: {result.get('message')}",
-            reply_markup=back_button(f"schedule_jobs_menu:{config_name}")
+            f"❌ {t(user_id, 'errors.get_peer_info_error', message=result.get('message'))}",
+            reply_markup=back_button(f"schedule_jobs_menu:{config_name}", user_id)
         )
         return
     
@@ -2617,8 +2519,8 @@ async def handle_schedule_jobs_list(query, context: CallbackContext, config_name
     idx = int(peer_index)
     if idx < 0 or idx >= len(peers):
         await query.edit_message_text(
-            f"❌ Índice de peer inválido",
-            reply_markup=back_button(f"schedule_jobs_menu:{config_name}")
+            f"❌ {t(user_id, 'errors.invalid_index')}",
+            reply_markup=back_button(f"schedule_jobs_menu:{config_name}", user_id)
         )
         return
     
@@ -2633,15 +2535,15 @@ async def handle_schedule_jobs_list(query, context: CallbackContext, config_name
     page_jobs = jobs[start_idx:end_idx]
     
     for i, job in enumerate(page_jobs, start_idx):
-        job_text = format_schedule_job_for_list(job)
+        job_text = format_schedule_job_for_list(job, user_id)
         
         # Información del job
-        keyboard.append([InlineKeyboardButton(f"{i+1}. {job_text}", callback_data=f"noop")])
+        keyboard.append([InlineKeyboardButton(f"{t(user_id, 'peers.peer_number', number=i+1)}. {job_text}", callback_data="noop")])
         
         # Botón para eliminar este job - usando el callback_data correcto
         keyboard.append([
             InlineKeyboardButton(
-                f"🗑 Eliminar este Job", 
+                t(user_id, "actions.delete_this_job"), 
                 callback_data=f"delete_schedule_job_confirm:{config_name}:{idx}:{i}"
             )
         ])
@@ -2651,12 +2553,12 @@ async def handle_schedule_jobs_list(query, context: CallbackContext, config_name
     
     if page > 0:
         nav_buttons.append(
-            InlineKeyboardButton("◀️ Anterior", callback_data=f"page_schedule_jobs:{config_name}:{idx}:{page-1}")
+            InlineKeyboardButton(t(user_id, "menu.previous"), callback_data=f"page_schedule_jobs:{config_name}:{idx}:{page-1}")
         )
     
     if end_idx < len(jobs):
         nav_buttons.append(
-            InlineKeyboardButton("Siguiente ▶️", callback_data=f"page_schedule_jobs:{config_name}:{idx}:{page+1}")
+            InlineKeyboardButton(t(user_id, "menu.next"), callback_data=f"page_schedule_jobs:{config_name}:{idx}:{page+1}")
         )
     
     if nav_buttons:
@@ -2664,11 +2566,11 @@ async def handle_schedule_jobs_list(query, context: CallbackContext, config_name
     
     # Botones de acción
     keyboard.append([
-        InlineKeyboardButton("➕ Agregar Nuevo Job", callback_data=f"add_schedule_job_data:{config_name}:{idx}"),
-        InlineKeyboardButton("🗑 Eliminar un Job", callback_data=f"delete_schedule_job_all:{config_name}:{idx}")
+        InlineKeyboardButton(t(user_id, "schedule.add_new_button"), callback_data=f"add_schedule_job_data:{config_name}:{idx}"),
+        InlineKeyboardButton(t(user_id, "schedule.delete_one_button"), callback_data=f"delete_schedule_job_all:{config_name}:{idx}")
     ])
     keyboard.append([
-        InlineKeyboardButton("⬅️ Volver", callback_data=f"schedule_job_peer:{config_name}:{idx}")
+        InlineKeyboardButton(t(user_id, "menu.back"), callback_data=f"schedule_job_peer:{config_name}:{idx}")
     ])
     
     total_jobs = len(jobs)
@@ -2687,11 +2589,13 @@ async def handle_schedule_jobs_list(query, context: CallbackContext, config_name
 
 async def handle_delete_schedule_job_confirm(query, context: CallbackContext, config_name: str, peer_index: str, job_index: str = None):
     """Muestra confirmación para eliminar un Schedule Job individual - CORREGIDO"""
+    user_id = query.from_user.id  # FIX: Define user_id to prevent NameError
+    
     try:
         idx = int(peer_index)
         
         # Obtener información actualizada del peer
-        await query.edit_message_text("🔄 Obteniendo información del job...")
+        await query.edit_message_text(t(user_id, "schedule.getting_jobs"))
         
         result = api_client.get_peers(config_name)
         if not result.get("status"):
@@ -2724,7 +2628,7 @@ async def handle_delete_schedule_job_confirm(query, context: CallbackContext, co
             # Mostrar lista de jobs para eliminar uno específico
             keyboard = []
             for i, job in enumerate(jobs):
-                job_text = format_schedule_job_for_list(job)
+                job_text = format_schedule_job_for_list(job, user_id)
                 keyboard.append([
                     InlineKeyboardButton(
                         f"{i+1}. {job_text}", 
@@ -2733,11 +2637,11 @@ async def handle_delete_schedule_job_confirm(query, context: CallbackContext, co
                 ])
             
             keyboard.append([
-                InlineKeyboardButton("⬅️ Volver", callback_data=f"schedule_job_peer:{config_name}:{idx}")
+                InlineKeyboardButton(t(user_id, "schedule.back_list"), callback_data=f"schedule_job_peer:{config_name}:{idx}")
             ])
             
-            message = f"🗑 *Eliminar Schedule Job de {peer_name}*\n\n"
-            message += f"Selecciona el job que deseas eliminar:\n\n"
+            message = t(user_id, "schedule.delete_confirm_title", peer=peer_name) + "\n\n"
+            message += t(user_id, "schedule.delete_select") + "\n\n"
             
             await query.edit_message_text(
                 message,
@@ -2771,25 +2675,25 @@ async def handle_delete_schedule_job_confirm(query, context: CallbackContext, co
         value = job.get('Value', 'N/A')
         
         if field == "total_data":
-            field_display = f"Límite de datos: {value} GB"
+            field_display = t(user_id, "schedule.data_limit_label", value=value)
         elif field == "date":
-            field_display = f"Fecha de expiración: {value}"
+            field_display = t(user_id, "schedule.expiry_date_label", value=value)
         else:
             field_display = f"{field}: {value}"
         
-        message = f"⚠️ *Confirmar eliminación de Schedule Job*\n\n"
-        message += f"¿Estás seguro de que deseas eliminar este job?\n\n"
-        message += f"*Peer:* {peer_name}\n"
-        message += f"*Configuración:* {config_name}\n"
-        message += f"*Acción:* {action.upper()}\n"
+        message = f"{t(user_id, 'schedule.delete_confirm_single')}\n\n"
+        message += f"{t(user_id, 'schedule.delete_confirm_msg')}\n\n"
+        message += f"*{t(user_id, 'schedule.peer_label')}* {peer_name}\n"
+        message += f"*{t(user_id, 'schedule.config_label')}* {config_name}\n"
+        message += f"*{t(user_id, 'schedule.action_label')}* {action.upper()}\n"
         message += f"*{field_display}*\n\n"
-        message += "⚠️ *Esta acción no se puede deshacer.*"
+        message += t(user_id, "schedule.irreversible")
         
         # CORREGIDO: Usar el formato simplificado en lugar de confirmation_menu
         keyboard = [
             [
-                InlineKeyboardButton("✅ Sí, eliminar", callback_data=f"delete_schedule_job_execute:{config_name}:{idx}:{job_idx}"),
-                InlineKeyboardButton("❌ Cancelar", callback_data=f"schedule_job_peer:{config_name}:{idx}")
+                InlineKeyboardButton(t(user_id, "schedule.yes_delete"), callback_data=f"delete_schedule_job_execute:{config_name}:{idx}:{job_idx}"),
+                InlineKeyboardButton(t(user_id, "schedule.no_cancel"), callback_data=f"schedule_job_peer:{config_name}:{idx}")
             ]
         ]
         
@@ -2808,11 +2712,13 @@ async def handle_delete_schedule_job_confirm(query, context: CallbackContext, co
 
 async def handle_delete_schedule_job_execute(query, context: CallbackContext, config_name: str, peer_index: str, job_index: str):
     """Ejecuta la eliminación de un Schedule Job individual"""
+    user_id = query.from_user.id  # FIX: Define user_id to prevent NameError
+    
     try:
         idx = int(peer_index)
         job_idx = int(job_index)
         
-        await query.edit_message_text("🗑 Eliminando Schedule Job...")
+        await query.edit_message_text(t(user_id, "schedule.deleting"))
         
         # Obtener información actualizada del peer
         result = api_client.get_peers(config_name)
@@ -2854,7 +2760,7 @@ async def handle_delete_schedule_job_execute(query, context: CallbackContext, co
             return
         
         # Formatear información del job para mostrar
-        job_info = format_schedule_job_for_list(job)
+        job_info = format_schedule_job_for_list(job, user_id)
         
         # Intentar eliminar el job
         result = api_client.delete_schedule_job(config_name, public_key, job_id, job_data=job)
@@ -2866,11 +2772,11 @@ async def handle_delete_schedule_job_execute(query, context: CallbackContext, co
             config_name_escaped = html.escape(config_name)
             
             await query.edit_message_text(
-                f"✅ <b>Schedule Job eliminado correctamente</b>\n\n"
-                f"<b>Peer:</b> {peer_name_escaped}\n"
-                f"<b>Job eliminado:</b> {job_info_escaped}\n\n"
-                f"El job ha sido eliminado permanentemente.",
-                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}"),
+                f"{t(user_id, 'schedule.delete_success_title')}\n\n"
+                f"<b>{t(user_id, 'schedule.peer_label')}</b> {peer_name_escaped}\n"
+                f"<b>{t(user_id, 'schedule.job_label')}</b> {job_info_escaped}\n\n"
+                f"{t(user_id, 'schedule.delete_permanent')}",
+                reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id),
                 parse_mode="HTML"  # CAMBIADO A HTML
             )
         else:
@@ -2879,23 +2785,20 @@ async def handle_delete_schedule_job_execute(query, context: CallbackContext, co
             # Ofrecer opciones alternativas
             keyboard = [
                 [
-                    InlineKeyboardButton("🔄 Intentar de nuevo", callback_data=f"delete_schedule_job_execute:{config_name}:{idx}:{job_idx}"),
-                    InlineKeyboardButton("📋 Ver jobs", callback_data=f"schedule_job_peer:{config_name}:{idx}")
+                    InlineKeyboardButton(t(user_id, "actions.try_again"), callback_data=f"delete_schedule_job_execute:{config_name}:{idx}:{job_idx}"),
+                    InlineKeyboardButton(t(user_id, "actions.view_list"), callback_data=f"schedule_job_peer:{config_name}:{idx}")
                 ],
                 [
-                    InlineKeyboardButton("🆘 Ayuda", callback_data="help"),
-                    InlineKeyboardButton("🏠 Menú principal", callback_data="main_menu")
+                    InlineKeyboardButton(t(user_id, "menu.help"), callback_data="help"),
+                    InlineKeyboardButton(t(user_id, "menu.main"), callback_data="main_menu")
                 ]
             ]
             
             await query.edit_message_text(
-                f"❌ <b>Error al eliminar Schedule Job</b>\n\n"
-                f"<b>Job:</b> {job_info_escaped}</b>\n"
+                f"❌ <b>{t(user_id, 'schedule.delete_error_title')}</b>\n\n"
+                f"<b>{t(user_id, 'schedule.job_label')}</b> {job_info_escaped}</b>\n"
                 f"<b>Error:</b> {error_msg}\n\n"
-                f"<b>Posibles soluciones:</b>\n"
-                f"1. Intenta eliminar manualmente desde el dashboard web\n"
-                f"2. Verifica que el job aún exista\n"
-                f"3. Contacta al administrador del sistema",
+                f"{t(user_id, 'schedule.solutions')}",
                 reply_markup=InlineKeyboardMarkup(keyboard),
                 parse_mode="HTML"  # CAMBIADO A HTML
             )
@@ -2904,10 +2807,9 @@ async def handle_delete_schedule_job_execute(query, context: CallbackContext, co
         logger.error(f"Error al eliminar schedule job: {str(e)}", exc_info=True)
         error_msg = html.escape(str(e))
         await query.edit_message_text(
-            f"❌ <b>Error al eliminar Schedule Job</b>\n\n"
-            f"<b>Error:</b> {error_msg}\n\n"
-            f"Intenta eliminar manualmente desde el dashboard web.",
-            reply_markup=back_button(f"schedule_job_peer:{config_name}:{peer_index}"),
+            f"❌ <b>{t(user_id, 'schedule.delete_error_title')}</b>\n\n"
+            f"<b>Error:</b> {error_msg}\n\n",
+            reply_markup=back_button(f"schedule_job_peer:{config_name}:{peer_index}", user_id),
             parse_mode="HTML"  # CAMBIADO A HTML
         )
 
@@ -2926,7 +2828,7 @@ async def handle_system_status(query):
         return
     
     status_data = result.get("data", {})
-    formatted_text = format_system_status(status_data)
+    formatted_text = format_system_status(status_data, user_id)
     
     await query.edit_message_text(
         formatted_text,
@@ -3124,7 +3026,7 @@ async def handle_operators_list(query, context: CallbackContext):
         # Formatear información del operador
         message_lines.append(f"\n**{user_name}**")
         message_lines.append(f"  👤 ID: `{uid}`")
-        message_lines.append(f"  📊 Peers creados: {num_peers}")
+        message_lines.append(f"  📊 {t(user_id, 'operators.peers_created')}: {num_peers}")
         
         # Información del último peer creado
         if user_peers:
@@ -3136,19 +3038,19 @@ async def handle_operators_list(query, context: CallbackContext):
                 last_created = datetime.fromisoformat(last_peer.get('created_at', ''))
                 last_created_str = last_created.strftime("%d/%m/%Y %H:%M")
             except:
-                last_created_str = "Fecha desconocida"
+                last_created_str = t(user_id, "errors.unknown_date")
             
-            message_lines.append(f"  🕒 Último peer: {last_peer.get('peer_name')} ({last_created_str})")
-            message_lines.append(f"  🔧 Configuración: {last_peer.get('config_name')}")
+            message_lines.append(f"  {t(user_id, 'operators.last_peer', name=last_peer.get('peer_name'), date=last_created_str)}")
+            message_lines.append(f"  {t(user_id, 'operators.config', name=last_peer.get('config_name'))}")
             
             # Mostrar endpoint si está disponible
             endpoint = last_peer.get('endpoint')
             if endpoint:
-                message_lines.append(f"  🌐 Endpoint: `{endpoint}`")
+                message_lines.append(f"  🌐 {t(user_id, 'operators.endpoint_label')}: `{endpoint}`")
         
         # Estado de creación
         if can_create:
-            message_lines.append(f"  ✅ *Puede crear otro peer ahora*")
+            message_lines.append(f"  {t(user_id, 'operators.can_create_now')}")
         else:
             if next_allowed:
                 now = datetime.now()
@@ -3161,9 +3063,9 @@ async def handle_operators_list(query, context: CallbackContext):
                 else:
                     time_msg = f"{minutes}m"
                 
-                message_lines.append(f"  ⏳ *Puede crear otro peer en: {time_msg}*")
+                message_lines.append(f"  {t(user_id, 'operators.can_create_in', time=time_msg)}")
             else:
-                message_lines.append(f"  ❌ *No puede crear más peers*")
+                message_lines.append(f"  {t(user_id, 'operators.cannot_create')}")
     
     # Resumen general
     message_lines.append(f"\n{t(user_id, 'operators.summary')}")
@@ -3178,7 +3080,7 @@ async def handle_operators_list(query, context: CallbackContext):
     keyboard = [
         [
             InlineKeyboardButton(t(user_id, "menu.refresh"), callback_data="operators_list"),
-            InlineKeyboardButton(t(user_id, "operators.detailed"), callback_data="operators_detailed")
+            InlineKeyboardButton(t(user_id, "operators.detailed_button"), callback_data="operators_detailed")
         ],
         [
             InlineKeyboardButton(t(user_id, "menu.main"), callback_data="main_menu")
@@ -3211,7 +3113,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                     del context.user_data[key]
             
             await update.message.reply_text(
-                "✅ Creación de peer cancelada.",
+                t(user_id, "input.creation_cancel"),
                 reply_markup=operator_main_menu() if is_operator(user_id) else main_menu(is_admin(user_id), is_operator(user_id))
             )
             return
@@ -3225,7 +3127,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                     del context.user_data[key]
             
             await update.message.reply_text(
-                "✅ Configuración de Schedule Job cancelada.",
+                t(user_id, "input.schedule_cancel"),
                 reply_markup=operator_main_menu() if is_operator(user_id) else main_menu(is_admin(user_id), is_operator(user_id))
             )
             return
@@ -3237,12 +3139,12 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         
         if is_operator(user_id):
             await update.message.reply_text(
-                "✅ Operación cancelada.",
+                t(user_id, "input.operation_cancel_user"),
                 reply_markup=operator_main_menu()
             )
         else:
             await update.message.reply_text(
-                "✅ Operación cancelada. Usa /start para volver al menú principal.",
+                t(user_id, "input.operation_cancel_admin"),
                 reply_markup=main_menu(is_admin(user_id), is_operator(user_id))
             )
         return
@@ -3271,8 +3173,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
     else:
     # Si no está en un flujo permitido, ignorar el mensaje
         await update.message.reply_text(
-            "❌ Los operadores solo pueden usar los botones del menú.\n\n"
-            "Por favor, usa /start para ver el menú de opciones.",
+            t(user_id, "errors.operators_only_menu"),
             reply_markup=operator_main_menu(),
             parse_mode=None
         )
@@ -3286,7 +3187,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         
         if not all([config_name, peer_index, job_type]):
             await update.message.reply_text(
-                "❌ Error en la configuración del Schedule Job. Por favor, cancela e intenta nuevamente.",
+                t(user_id, "errors.schedule_config_error"),
                 parse_mode=None
             )
             return
@@ -3297,7 +3198,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         peer_data = context.user_data.get(f'schedule_peer_{config_name}_{peer_index}')
         if not peer_data:
             await update.message.reply_text(
-                "❌ No se pudo encontrar la información del peer",
+                t(user_id, "errors.peer_not_found"),
                 parse_mode=None
             )
             return
@@ -3316,7 +3217,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                 return
             
             field = "total_data"
-            field_display = "Límite de datos"
+            field_display = t(user_id, "schedule.data_limit")
             processed_value = value  # El número tal cual
             value_display = f"{value} GB"
             
@@ -3327,8 +3228,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
             
             if not re.match(r'^\d{1,2}/\d{1,2}/\d{4}$', value):
                 await update.message.reply_text(
-                    "❌ Formato de fecha inválido. Debe ser dd/mm/aaaa (ej: 25/12/2025).\n"
-                    "Por favor, envía una fecha válida o escribe /cancel para cancelar.",
+                    t(user_id, "schedule.invalid_date_format"),
                     parse_mode=None
                 )
                 return
@@ -3340,7 +3240,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                 
                 # Convertir a formato YYYY-MM-DD HH:MM:SS
                 field = "date"
-                field_display = "Fecha de expiración"
+                field_display = t(user_id, "schedule.expiry_date")
                 processed_value = f"{year:04d}-{month:02d}-{day:02d} 00:00:00"
                 value_display = value
                 
@@ -3358,7 +3258,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
             "Operator": "lgt"
         }
         
-        await update.message.reply_text(f"⏰ Creando Schedule Job...")
+        await update.message.reply_text(f"⏰ {t(user_id, 'schedule.creating_job')}")
         
         # Enviar a la API
         result = api_client.create_schedule_job(config_name, public_key, job_data)
@@ -3370,30 +3270,28 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                 del context.user_data[key]
         
         if result.get("status"):
-            # Usar el nuevo sistema seguro
-            from utils import safe_message
+            # Escapar caracteres HTML
+            import html
+            peer_name_escaped = html.escape(peer_name)
+            config_name_escaped = html.escape(config_name)
+            field_display_escaped = html.escape(field_display)
+            value_display_escaped = html.escape(value_display)
             
-            message_data = safe_message(
-                "✅ <b>Schedule Job creado correctamente</b>\n\n"
-                "<b>Peer:</b> {peer_name}\n"
-                "<b>Configuración:</b> {config_name}\n"
-                "<b>Acción:</b> RESTRICT\n"
-                "<b>Campo:</b> {field_display}\n"
-                "<b>Valor:</b> {value_display}\n\n"
-                "El peer será restringido cuando se alcance el límite o la fecha.",
-                parse_mode="HTML",
-                peer_name=peer_name,
-                config_name=config_name,
-                field_display=field_display,
-                value_display=value_display
-            )
+            message = t(user_id, "input.job_created_title") + "\n\n"
+            message += f"<b>{t(user_id, 'schedule.peer_label')}</b> {peer_name_escaped}\n"
+            message += f"<b>{t(user_id, 'schedule.config_label')}</b> {config_name_escaped}\n"
+            message += f"<b>{t(user_id, 'schedule.action_label')}</b> RESTRICT\n"
+            message += f"<b>{t(user_id, 'input.field')}</b> {field_display_escaped}\n"
+            message += f"<b>{t(user_id, 'input.value')}</b> {value_display_escaped}\n\n"
+            message += t(user_id, "input.job_created_msg")
             
             await update.message.reply_text(
-                **message_data,
+                message,
+                parse_mode="HTML",
                 reply_markup=InlineKeyboardMarkup([
                     [
-                        InlineKeyboardButton("⬅️ Volver a Schedule Jobs", callback_data=f"schedule_job_peer:{config_name}:{peer_index}"),
-                        InlineKeyboardButton("➕ Agregar otro Job", callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
+                        InlineKeyboardButton(t(user_id, "input.back_schedule"), callback_data=f"schedule_job_peer:{config_name}:{peer_index}"),
+                        InlineKeyboardButton(t(user_id, "input.add_another"), callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
                     ]
                 ])
             )
@@ -3448,8 +3346,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         import re
         if not re.match(r'^[a-zA-Z0-9\.\-]+:\d+$', endpoint):
             await update.message.reply_text(
-                "❌ Formato de endpoint inválido. Debe ser `dominio:puerto` o `IP:puerto`.\n"
-                "Por favor, envía un endpoint válido o escribe /cancel para cancelar.",
+                t(user_id, "peer_creation.invalid_endpoint_format"),
                 parse_mode=None
             )
             return    
@@ -3862,7 +3759,7 @@ async def handle_operators_detailed(query, context: CallbackContext):
         user_peers = operators_db.get_user_peers(uid)
         
         message_lines.append(f"\n**{user_name}** (ID: `{uid}`)")
-        message_lines.append(f"Total peers: {len(user_peers)}")
+        message_lines.append(t(user_id, "operators.total_peers_count", count=len(user_peers)))
         
         if user_peers:
             # Ordenar por fecha descendente
@@ -3880,16 +3777,16 @@ async def handle_operators_detailed(query, context: CallbackContext):
                     dt = datetime.fromisoformat(created_at)
                     created_str = dt.strftime("%d/%m/%Y %H:%M")
                 except:
-                    created_str = "Fecha desconocida"
+                    created_str = t(user_id, "errors.unknown_date")
                 
                 message_lines.append(f"  {i}. **{peer_name}**")
-                message_lines.append(f"     📅 Creado: {created_str}")
-                message_lines.append(f"     🔧 Config: {config_name}")
-                message_lines.append(f"     🌐 Endpoint: `{endpoint}`")
-                message_lines.append(f"     🔑 Clave: `{public_key_short}`")
+                message_lines.append(f"     {t(user_id, 'operators.created_at', date=created_str)}")
+                message_lines.append(f"     {t(user_id, 'operators.config', name=config_name)}")
+                message_lines.append(f"     {t(user_id, 'operators.endpoint', endpoint=endpoint)}")
+                message_lines.append(f"     {t(user_id, 'operators.key', key=public_key_short)}")
             
             if len(user_peers) > 5:
-                message_lines.append(f"  ... y {len(user_peers) - 5} más")
+                message_lines.append(f"  {t(user_id, 'operators.and_more', count=len(user_peers) - 5)}")
         
         all_peers.extend(user_peers)
     
@@ -3917,9 +3814,9 @@ async def handle_operators_detailed(query, context: CallbackContext):
             latest_date = datetime.fromisoformat(latest_peer.get('created_at', ''))
             latest_date_str = latest_date.strftime("%d/%m/%Y %H:%M")
         except:
-            latest_date_str = "Fecha desconocida"
+            latest_date_str = t(user_id, "errors.unknown_date")
         
-        message_lines.append(f"• Último peer creado: {latest_peer_name} por {latest_operator_id} ({latest_date_str})")
+        message_lines.append(t(user_id, "operators.latest_created_by", peer=latest_peer_name, operator=latest_operator_id, date=latest_date_str))
     
     message = "\n".join(message_lines)
     
@@ -3947,7 +3844,7 @@ async def handle_operators_detailed(query, context: CallbackContext):
         ]
         
         await query.message.reply_text(
-            "📋 Fin del informe detallado.",
+            t(user_id, "operators.end_report"),
             reply_markup=InlineKeyboardMarkup(keyboard),
             parse_mode="Markdown"
         )

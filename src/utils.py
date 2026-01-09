@@ -87,19 +87,19 @@ def format_size(bytes_size: int) -> str:
         bytes_size /= 1024.0
     return f"{bytes_size:.2f} PB"
 
-def format_handshake_time(seconds: Optional[int]) -> str:
+def format_handshake_time(seconds: Optional[int], user_id: int) -> str:
     """Formatea el tiempo desde último handshake"""
     if not seconds:
-        return "Nunca"
+        return t(user_id, "time.never")
     
     if seconds < 60:
-        return f"{seconds} seg"
+        return t(user_id, "time.seconds", count=seconds)
     elif seconds < 3600:
-        return f"{seconds // 60} min"
+        return t(user_id, "time.minutes", count=seconds // 60)
     elif seconds < 86400:
-        return f"{seconds // 3600} horas"
+        return t(user_id, "time.hours", count=seconds // 3600)
     else:
-        return f"{seconds // 86400} días"
+        return t(user_id, "time.days", count=seconds // 86400)
 
 def format_bytes_human(bytes_size: float) -> str:
     """Formatea bytes a formato humano legible (recibe MB)"""
@@ -119,42 +119,42 @@ def format_bytes_human(bytes_size: float) -> str:
     
     return f"{size:.2f} {units[unit_index]}"
 
-def format_time_ago(seconds: int) -> str:
+def format_time_ago(seconds: int, user_id: int) -> str:
     """Formatea segundos a 'hace X tiempo'"""
     if seconds <= 0:
-        return "Nunca"
+        return t(user_id, "time.never")
     
     if seconds < 60:
-        return f"hace {int(seconds)} segundos"
+        return t(user_id, "time.ago_seconds", count=int(seconds))
     elif seconds < 3600:
         minutes = seconds // 60
-        return f"hace {int(minutes)} minutos"
+        return t(user_id, "time.ago_minutes", count=int(minutes))
     elif seconds < 86400:
         hours = seconds // 3600
-        return f"hace {int(hours)} horas"
+        return t(user_id, "time.ago_hours", count=int(hours))
     else:
         days = seconds // 86400
-        return f"hace {int(days)} días"
+        return t(user_id, "time.ago_days", count=int(days))
 
-def format_time_remaining(seconds: int) -> str:
+def format_time_remaining(seconds: int, user_id: int) -> str:
     """Formatea segundos restantes en formato legible"""
     if seconds <= 0:
-        return "Ahora mismo"
+        return t(user_id, "time.now")
     
     hours = seconds // 3600
     minutes = (seconds % 3600) // 60
     
     if hours > 0:
-        return f"{hours}h {minutes}m"
+        return t(user_id, "time.hm_format", hours=hours, minutes=minutes)
     else:
-        return f"{minutes}m"
+        return t(user_id, "time.m_format", minutes=minutes)
 
-def format_peer_info(peer: Dict) -> str:
+def format_peer_info(peer: Dict, user_id: int) -> str:
     """Formatea la información de un peer"""
     lines = []
     
     # Información básica
-    name = peer.get('name', 'Sin nombre')
+    name = peer.get('name', t(user_id, "common.no_name"))
     public_key = peer.get('id', '')  # En esta API, la clave pública está en 'id'
     lines.append(f"👤 **{name}**")
     
@@ -163,23 +163,23 @@ def format_peer_info(peer: Dict) -> str:
     latest_handshake = peer.get('latest_handshake_seconds', 0)
     
     if status == 'running' and latest_handshake > 0:
-        lines.append(f"   🔗 Última conexión: {format_handshake_time(latest_handshake)}")
-        status_text = "✅ Conectado"
+        lines.append(f"   🔗 {t(user_id, 'peers.connected').split(':')[0]}: {format_handshake_time(latest_handshake, user_id)}")
+        status_text = t(user_id, "peers.status_connected")
     else:
-        status_text = "❌ Desconectado"
-    lines.append(f"   📊 Estado: {status_text}")
+        status_text = t(user_id, "peers.status_disconnected")
+    lines.append(f"   📊 {t(user_id, 'system.status')}: {status_text}")
     
     # Transferencia de datos (en MB)
     total_receive = peer.get('total_receive', 0)  # MB
     total_sent = peer.get('total_sent', 0)        # MB
     
-    lines.append(f"   ⬇️ Recibido: {format_bytes_human(total_receive)}")
-    lines.append(f"   ⬆️ Enviado: {format_bytes_human(total_sent)}")
+    lines.append(f"   ⬇️ {t(user_id, 'traffic.received', value=format_bytes_human(total_receive))}")
+    lines.append(f"   ⬆️ {t(user_id, 'traffic.sent', value=format_bytes_human(total_sent))}")
     
     # IPs
-    allowed_ip = peer.get('allowed_ip', 'N/A')
-    endpoint = peer.get('endpoint', 'N/A')
-    lines.append(f"   📍 IP permitida: `{allowed_ip}`")
+    allowed_ip = peer.get('allowed_ip', t(user_id, "common.na"))
+    endpoint = peer.get('endpoint', t(user_id, "common.na"))
+    lines.append(f"   📍 IP: `{allowed_ip}`")
     lines.append(f"   🌐 Endpoint: `{endpoint}`")
     
     # Información adicional si existe
@@ -188,44 +188,44 @@ def format_peer_info(peer: Dict) -> str:
     
     return "\n".join(lines)
 
-def format_system_status(status_data: Dict) -> str:
+def format_system_status(status_data: Dict, user_id: int) -> str:
     """Formatea el estado del sistema"""
-    lines = ["🖥 **Estado del Sistema**\n"]
+    lines = [t(user_id, "system.title") + "\n"]
     
     # CPU
     cpu = status_data.get('CPU', {})
-    cpu_percent = cpu.get('cpu_percent', 0)
-    lines.append(f"💻 **CPU**: {cpu_percent}%")
+    cpu_percent = float(cpu.get('cpu_percent', 0))
+    lines.append(t(user_id, "system.cpu", percent=cpu_percent))
     
     # Memoria
     memory = status_data.get('Memory', {}).get('VirtualMemory', {})
-    mem_percent = memory.get('percent', 0)
+    mem_percent = float(memory.get('percent', 0))
     mem_total = format_size(memory.get('total', 0))
     mem_available = format_size(memory.get('available', 0))
-    lines.append(f"🧠 **Memoria**: {mem_percent:.1f}% usado")
-    lines.append(f"   Total: {mem_total} | Disponible: {mem_available}")
+    lines.append(t(user_id, "system.memory", percent=f"{float(mem_percent):.1f}"))
+    lines.append(t(user_id, "system.memory_details", total=mem_total, available=mem_available))
     
     # Swap
     swap = status_data.get('Memory', {}).get('SwapMemory', {})
     if swap.get('total', 0) > 0:
-        swap_percent = swap.get('percent', 0)
+        swap_percent = float(swap.get('percent', 0))
         swap_total = format_size(swap.get('total', 0))
-        lines.append(f"💾 **Swap**: {swap_percent}% de {swap_total}")
+        lines.append(t(user_id, "system.swap", percent=swap_percent, total=swap_total))
     
     # Discos (solo los principales)
     disks = status_data.get('Disks', [])
     if disks:
-        lines.append("\n💾 **Discos principales:**")
+        lines.append(t(user_id, "system.disks"))
         for disk in disks[:3]:  # Mostrar solo 3 discos
             mount = disk.get('mountPoint', 'N/A')
             percent = disk.get('percent', 0)
             free = format_size(disk.get('free', 0))
-            lines.append(f"   {mount}: {percent}% usado ({free} libre)")
+            lines.append(t(user_id, "system.disk_details", mount=mount, percent=percent, free=free))
     
     # Interfaces de red - MODIFICADO PARA MOSTRAR TODAS LAS INTERFACES
     interfaces = status_data.get('NetworkInterfaces', {})
     if interfaces:
-        lines.append("\n📡 **Interfaces de Red:**")
+        lines.append(t(user_id, "system.interfaces"))
         
         # Ordenar interfaces para mostrar primero las importantes
         interface_order = ['lo', 'ens3', 'eth0', 'eth1']  # Interfaces principales
@@ -244,35 +244,35 @@ def format_system_status(status_data: Dict) -> str:
                 iface_data = interfaces[iface_name]
                 sent = format_size(iface_data.get('bytes_sent', 0))
                 recv = format_size(iface_data.get('bytes_recv', 0))
-                lines.append(f"   {iface_name}: ⬆{sent} ⬇{recv}")
+                lines.append(t(user_id, "system.interface_details", name=iface_name, sent=sent, recv=recv))
         
         # Mostrar todas las interfaces WireGuard
         if wg_interfaces:
-            lines.append("\n🔗 **Interfaces WireGuard:**")
+            lines.append(t(user_id, "system.wg_interfaces"))
             for iface_name, iface_data in sorted(wg_interfaces):
                 sent = format_size(iface_data.get('bytes_sent', 0))
                 recv = format_size(iface_data.get('bytes_recv', 0))
-                lines.append(f"   {iface_name}: ⬆{sent} ⬇{recv}")
+                lines.append(t(user_id, "system.interface_details", name=iface_name, sent=sent, recv=recv))
         
         # Mostrar otras interfaces (limitado a 5 para no hacer muy largo el mensaje)
         if other_interfaces:
-            lines.append("\n🌐 **Otras Interfaces:**")
+            lines.append(t(user_id, "system.other_interfaces"))
             for iface_name, iface_data in sorted(other_interfaces)[:5]:  # Máximo 5
                 sent = format_size(iface_data.get('bytes_sent', 0))
                 recv = format_size(iface_data.get('bytes_recv', 0))
-                lines.append(f"   {iface_name}: ⬆{sent} ⬇{recv}")
+                lines.append(t(user_id, "system.interface_details", name=iface_name, sent=sent, recv=recv))
             
             if len(other_interfaces) > 5:
-                lines.append(f"   ... y {len(other_interfaces) - 5} más")
+                lines.append(t(user_id, "operators.and_more", count=len(other_interfaces) - 5))
     
     return "\n".join(lines)
 
-def format_config_summary(configs: List[Dict]) -> str:
+def format_config_summary(configs: List[Dict], user_id: int) -> str:
     """Formatea un resumen de todas las configuraciones"""
     if not configs:
-        return "⚠️ No hay configuraciones disponibles"
+        return t(user_id, "summary.no_configs")
     
-    lines = ["📡 **Resumen de Configuraciones**\n"]
+    lines = [t(user_id, "summary.title") + "\n"]
     
     total_peers = 0
     total_connected = 0
@@ -287,10 +287,10 @@ def format_config_summary(configs: List[Dict]) -> str:
         total_connected += connected
         
         status_emoji = "✅" if connected > 0 else "⚠️"
-        lines.append(f"{status_emoji} **{name}** (puerto: {listen_port})")
-        lines.append(f"   👥 Peers: {connected}/{peers} conectados")
+        lines.append(t(user_id, "summary.config_line", status=status_emoji, name=name, port=listen_port))
+        lines.append(t(user_id, "summary.peers_line", connected=connected, total=peers))
     
-    lines.append(f"\n📊 **Totales:** {total_connected}/{total_peers} peers conectados")
+    lines.append(f"\n" + t(user_id, "summary.totals", connected=total_connected, total=total_peers))
     
     return "\n".join(lines)
 
