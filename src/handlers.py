@@ -3015,6 +3015,13 @@ async def handle_operators_list(query, context: CallbackContext):
     for uid, user_info in operator_users.items():
         user_name = user_info.get('name', f'ID: {uid}')
         
+        # Traducir nombre si es el formato por defecto "Operator X" o "Operador X"
+        import re
+        match = re.search(r'(?:Operator|Operador)\s+(\d+)', user_name, re.IGNORECASE)
+        if match:
+            op_num = match.group(1)
+            user_name = t(user_id, "operators.operator_name", number=op_num)
+        
         # Obtener peers creados por este operador
         user_peers = operators_db.get_user_peers(uid)
         num_peers = len(user_peers)
@@ -3258,7 +3265,8 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
             "Operator": "lgt"
         }
         
-        await update.message.reply_text(f"⏰ {t(user_id, 'schedule.creating_job')}")
+        # Mensaje de progreso
+        status_msg = await update.message.reply_text(t(user_id, "input.creating_job"))
         
         # Enviar a la API
         result = api_client.create_schedule_job(config_name, public_key, job_data)
@@ -3270,7 +3278,7 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
                 del context.user_data[key]
         
         if result.get("status"):
-            # Escapar caracteres HTML
+            # Escapar caracteres HTML para seguridad
             import html
             peer_name_escaped = html.escape(peer_name)
             config_name_escaped = html.escape(config_name)
@@ -3285,15 +3293,20 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
             message += f"<b>{t(user_id, 'input.value')}</b> {value_display_escaped}\n\n"
             message += t(user_id, "input.job_created_msg")
             
-            await update.message.reply_text(
+            keyboard = [
+                [
+                    InlineKeyboardButton(t(user_id, "input.back_schedule"), 
+                                        callback_data=f"schedule_job_peer:{config_name}:{peer_index}"),
+                    InlineKeyboardButton(t(user_id, "input.add_another"), 
+                                        callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
+                ],
+                [InlineKeyboardButton(t(user_id, "menu.main"), callback_data="main_menu")]
+            ]
+            
+            await status_msg.edit_text(
                 message,
                 parse_mode="HTML",
-                reply_markup=InlineKeyboardMarkup([
-                    [
-                        InlineKeyboardButton(t(user_id, "input.back_schedule"), callback_data=f"schedule_job_peer:{config_name}:{peer_index}"),
-                        InlineKeyboardButton(t(user_id, "input.add_another"), callback_data=f"schedule_job_peer:{config_name}:{peer_index}")
-                    ]
-                ])
+                reply_markup=InlineKeyboardMarkup(keyboard)
             )
         
         return
@@ -3756,9 +3769,17 @@ async def handle_operators_detailed(query, context: CallbackContext):
     
     for uid, user_info in operator_users.items():
         user_name = user_info.get('name', f'ID: {uid}')
+        
+        # Traducir nombre si es el formato por defecto "Operator X" o "Operador X"
+        import re
+        match = re.search(r'(?:Operator|Operador)\s+(\d+)', user_name, re.IGNORECASE)
+        if match:
+            op_num = match.group(1)
+            user_name = t(user_id, "operators.operator_name", number=op_num)
+            
         user_peers = operators_db.get_user_peers(uid)
         
-        message_lines.append(f"\n**{user_name}** (ID: `{uid}`)")
+        message_lines.append(f"\n**{user_name}** (ID: `{uid}`) ")
         message_lines.append(t(user_id, "operators.total_peers_count", count=len(user_peers)))
         
         if user_peers:

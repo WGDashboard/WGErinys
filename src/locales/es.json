@@ -167,9 +167,9 @@
     "add_data_auto": "El bot creará automáticamente un Schedule Job RESTRICT con total_data.",
     "send_cancel": "Envía el valor ahora o escribe /cancel para cancelar.",
     "cancel_button": "⬅️ Cancelar",
-    "add_date_title": "⏰ *Agregar fecha de expiración para {peer}*",
-    "add_date_msg": "Ingresa la *fecha* para la expiración:",
-    "add_date_format": "*Formato:* dd/mm/aaaa (ej: `25/12/2025`)",
+    "add_date_title": "⏰ <b>Agregar fecha de expiración para {peer}</b>",
+    "add_date_msg": "Ingresa la <b>fecha</b> para la expiración:",
+    "add_date_format": "<b>Formato:</b> dd/mm/aaaa (ej: <code>25/12/2025</code>)",
     "add_date_auto": "El bot creará automáticamente un Schedule Job RESTRICT con date.",
     "getting_jobs": "⏰ Obteniendo jobs del peer...",
     "delete_confirm_title": "🗑 *Eliminar Schedule Job de {peer}*",
@@ -259,7 +259,9 @@
     "and_more": "... y {count} más",
     "latest_created_by": "• Último peer creado: {peer} por {operator} ({date})",
     "last_peer": "🕒 Último peer: {name} ({date})",
-    "end_report": "📋 Fin del informe detallado."
+    "end_report": "📋 Fin del informe detallado.",
+    "operator_name": "Operador {number}",
+    "peers_created": "Peers creados"
   },
   "input": {
     "invalid_name_length": "❌ Nombre inválido. Debe tener máximo 32 caracteres.\\nPor favor, envía un nombre válido o escribe /cancel para cancelar.",
@@ -268,7 +270,7 @@
     "send_endpoint": "🌐 Ahora envía el *endpoint* para este peer:",
     "endpoint_format": "*Formato:* `dominio.com:51820` o `IP:PUERTO`",
     "endpoint_examples": "*Ejemplos:*\n• `vpn.midominio.com:51820`\n• `192.168.1.100:51820`\n• `servidor-vpn.com:443`",
-    "send_cancel": "Envía el endpoint ahora o escribe */cancel* para cancelar.",
+    "send_now_or_cancel": "Envía el endpoint ahora o escribe */cancel* para cancelar.",
     "invalid_endpoint": "❌ Formato de endpoint inválido. Debe ser `dominio:puerto` o `IP:puerto`.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
     "invalid_port": "❌ Puerto inválido. Debe ser un número entre 1 y 65535.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
     "creation_cancel": "✅ Creación de peer cancelada.",

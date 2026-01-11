@@ -219,8 +219,53 @@ class I18n:
                 "expiry_date": "📅 Fecha de expiración",
                 "expiry_date_button": "📅 Fecha de expiración",
                 "delete_job": "🗑 Eliminar Job",
+                "delete_this": "🗑 Eliminar este Job",
+                "add_new_button": "➕ Agregar Nuevo Job",
+                "delete_one_button": "🗑 Eliminar un Job",
+                "invalid_number": "❌ Valor inválido. Debe ser un número entero (ej: 50).\\nPor favor, envía un número válido o escribe /cancel para cancelar.",
                 "invalid_date_format": "❌ Formato de fecha inválido. Debe ser dd/mm/aaaa (ej: 25/12/2025).\\nPor favor, envía una fecha válida o escribe /cancel para cancelar.",
-                "invalid_date_value": "❌ Fecha inválida. Asegúrate de que el día, mes y año sean correctos.\\nPor favor, envía una fecha válida o escribe /cancel para cancelar."
+                "invalid_date_value": "❌ Fecha inválida. Asegúrate de que el día, mes y año sean correctos.\\nPor favor, envía una fecha válida o escribe /cancel para cancelar.",
+                "config_label": "Configuración:",
+                "peer_label": "Peer:",
+                "back_list": "⬅️ Volver a Lista",
+                "update": "🔄 Actualizar",
+                "add_data_title": "⏰ <b>Agregar límite de datos para {peer}</b>",
+                "add_data_msg": "Ingresa la cantidad de <b>GB</b> para el límite de datos:",
+                "add_data_example": "<b>Ejemplo:</b> <code>50</code> para 50 GB de límite",
+                "add_data_auto": "El bot creará automáticamente un Schedule Job RESTRICT con total_data.",
+                "send_cancel": "Envía el valor ahora o escribe /cancel para cancelar.",
+                "cancel_button": "⬅️ Cancelar",
+                "add_date_title": "⏰ <b>Agregar fecha de expiración para {peer}</b>",
+                "add_date_msg": "Ingresa la <b>fecha</b> para la expiración:",
+                "add_date_format": "<b>Formato:</b> dd/mm/aaaa (ej: <code>25/12/2025</code>)",
+                "add_date_auto": "El bot creará automáticamente un Schedule Job RESTRICT con date."
+            },
+
+            "input": {
+                "invalid_name_length": "❌ Nombre inválido. Debe tener máximo 32 caracteres.\\nPor favor, envía un nombre válido o escribe /cancel para cancelar.",
+                "invalid_name_chars": "❌ Nombre inválido. Solo se permiten letras, números, guiones y guiones bajos.\\nPor favor, envía un nombre válido o escribe /cancel para cancelar.",
+                "name_accepted": "✅ Nombre aceptado: *{name}*",
+                "send_endpoint": "🌐 Ahora envía el *endpoint* para este peer:",
+                "endpoint_format": "*Formato:* `dominio.com:51820` o `IP:PUERTO`",
+                "endpoint_examples": "*Ejemplos:*\n• `vpn.midominio.com:51820`\n• `192.168.1.100:51820`\n• `servidor-vpn.com:443`",
+                "send_cancel": "Envía el endpoint ahora o escribe */cancel* para cancelar.",
+                "invalid_endpoint": "❌ Formato de endpoint inválido. Debe ser `dominio:puerto` o `IP:puerto`.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
+                "invalid_port": "❌ Puerto inválido. Debe ser un número entre 1 y 65535.\\nPor favor, envía un endpoint válido o escribe /cancel para cancelar.",
+                "creation_cancel": "✅ Creación de peer cancelada.",
+                "schedule_cancel": "✅ Configuración de Schedule Job cancelada.",
+                "operation_cancel_user": "✅ Operación cancelada.",
+                "operation_cancel_admin": "✅ Operación cancelada. Usa /start para volver al menú principal.",
+                "operators_buttons_only": "❌ Los operadores solo pueden usar los botones del menú.\n\nPor favor, usa /start para ver el menú de opciones.",
+                "unknown_command": "No entiendo ese comando. Usa /help para ver los comandos disponibles o selecciona una opción del menú.\n\nTambién puedes usar /cancel si tienes una operación en curso.",
+                "schedule_error": "❌ Error en la configuración del Schedule Job. Por favor, cancela e intenta nuevamente.",
+                "peer_not_found": "❌ No se pudo encontrar la información del peer",
+                "creating_job": "⏰ Creando Schedule Job...",
+                "job_created_title": "✅ <b>Schedule Job creado correctamente</b>",
+                "job_created_msg": "El peer será restringido cuando se alcance el límite o la fecha.",
+                "back_schedule": "⬅️ Volver a Schedule Jobs",
+                "add_another": "➕ Agregar otro Job",
+                "field": "Campo:",
+                "value": "Valor:"
             },
             
             "restrictions": {
@@ -262,7 +307,9 @@ class I18n:
                 "total_peers": "📈 Total peers creados: {count}",
                 "last_update": "📅 Última actualización: {date}",
                 "detailed": "📋 **Información Detallada de Operadores**",
-                "getting_detailed": "📋 Obteniendo información detallada de operadores..."
+                "getting_detailed": "📋 Obteniendo información detallada de operadores...",
+                "operator_name": "Operador {number}",
+                "peers_created": "Peers creados"
             },
             
             "errors": {
@@ -498,8 +545,53 @@ class I18n:
                 "expiry_date": "📅 Expiry date",
                 "expiry_date_button": "📅 Expiry date",
                 "delete_job": "🗑 Delete Job",
+                "delete_this": "🗑 Delete this Job",
+                "add_new_button": "➕ Add New Job",
+                "delete_one_button": "🗑 Delete a Job",
+                "invalid_number": "❌ Invalid value. Must be an integer (e.g.: 50).\\nPlease send a valid number or type /cancel to cancel.",
                 "invalid_date_format": "❌ Invalid date format. Must be dd/mm/yyyy (e.g.: 25/12/2025).\\nPlease send a valid date or type /cancel to cancel.",
-                "invalid_date_value": "❌ Invalid date. Make sure the day, month and year are correct.\\nPlease send a valid date or type /cancel to cancel."
+                "invalid_date_value": "❌ Invalid date. Make sure the day, month and year are correct.\\nPlease send a valid date or type /cancel to cancel.",
+                "config_label": "Configuration:",
+                "peer_label": "Peer:",
+                "back_list": "⬅️ Back to List",
+                "update": "🔄 Update",
+                "add_data_title": "⏰ <b>Add data limit for {peer}</b>",
+                "add_data_msg": "Enter the amount of <b>GB</b> for the data limit:",
+                "add_data_example": "<b>Example:</b> <code>50</code> for 50 GB limit",
+                "add_data_auto": "The bot will automatically create a RESTRICT Schedule Job with total_data.",
+                "send_cancel": "Send the value now or type /cancel to cancel.",
+                "cancel_button": "⬅️ Cancel",
+                "add_date_title": "⏰ <b>Add expiry date for {peer}</b>",
+                "add_date_msg": "Enter the <b>date</b> for expiration:",
+                "add_date_format": "<b>Format:</b> dd/mm/yyyy (e.g.: <code>25/12/2025</code>)",
+                "add_date_auto": "The bot will automatically create a RESTRICT Schedule Job with date."
+            },
+
+            "input": {
+                "invalid_name_length": "❌ Invalid name. Must be maximum 32 characters.\\nPlease send a valid name or type /cancel to cancel.",
+                "invalid_name_chars": "❌ Invalid name. Only letters, numbers, hyphens and underscores are allowed.\\nPlease send a valid name or type /cancel to cancel.",
+                "name_accepted": "✅ Name accepted: *{name}*",
+                "send_endpoint": "🌐 Now send the *endpoint* for this peer:",
+                "endpoint_format": "*Format:* `domain.com:51820` or `IP:PORT`",
+                "endpoint_examples": "*Examples:*\n• `vpn.mydomain.com:51820`\n• `192.168.1.100:51820`\n• `vpn-server.com:443`",
+                "send_cancel": "Send the endpoint now or type */cancel* to cancel.",
+                "invalid_endpoint": "❌ Invalid endpoint format. Must be `domain:port` or `IP:port`.\\nPlease send a valid endpoint or type /cancel to cancel.",
+                "invalid_port": "❌ Invalid port. Must be a number between 1 and 65535.\\nPlease send a valid endpoint or type /cancel to cancel.",
+                "creation_cancel": "✅ Peer creation canceled.",
+                "schedule_cancel": "✅ Schedule Job configuration canceled.",
+                "operation_cancel_user": "✅ Operation canceled.",
+                "operation_cancel_admin": "✅ Operation canceled. Use /start to return to main menu.",
+                "operators_buttons_only": "❌ Operators can only use menu buttons.\n\nPlease use /start to see menu options.",
+                "unknown_command": "I don't understand that command. Use /help to see available commands or select a menu option.\n\nYou can also use /cancel if you have an operation in progress.",
+                "schedule_error": "❌ Error in Schedule Job configuration. Please cancel and try again.",
+                "peer_not_found": "❌ Could not find peer information",
+                "creating_job": "⏰ Creating Schedule Job...",
+                "job_created_title": "✅ <b>Schedule Job created successfully</b>",
+                "job_created_msg": "The peer will be restricted when the limit or date is reached.",
+                "back_schedule": "⬅️ Back to Schedule Jobs",
+                "add_another": "➕ Add another Job",
+                "field": "Field:",
+                "value": "Value:"
             },
             
             "restrictions": {
@@ -541,7 +633,9 @@ class I18n:
                 "total_peers": "📈 Total peers created: {count}",
                 "last_update": "📅 Last update: {date}",
                 "detailed": "📋 **Detailed Operators Information**",
-                "getting_detailed": "📋 Getting detailed operators information..."
+                "getting_detailed": "📋 Getting detailed operators information...",
+                "operator_name": "Operator {number}",
+                "peers_created": "Peers created"
             },
             
             "errors": {

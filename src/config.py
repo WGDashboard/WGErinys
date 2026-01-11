@@ -29,8 +29,8 @@ ROLE_OPERATOR = "operator"
 ALLOWED_USERS: Dict[int, Dict] = {
     762494594: {"name": "Owner", "role": ROLE_ADMIN},
     # Agrega más usuarios aquí:
-    7645879687: {"name": "Operador 1", "role": ROLE_OPERATOR},
-    7287104338: {"name": "Operador 2", "role": ROLE_OPERATOR},
+    7645879687: {"name": "Operator 1", "role": ROLE_OPERATOR},
+    7287104338: {"name": "Operator 2", "role": ROLE_OPERATOR},
     # 987654321: {"name": "Admin 2", "role": ROLE_ADMIN},
 }
 
