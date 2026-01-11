@@ -262,6 +262,35 @@ class WGApiClient:
             }
         }
     
+    def get_available_ips(self, config_name: str) -> Dict:
+        """Obtiene las IPs disponibles para una configuración WireGuard"""
+        endpoint = f"/getAvailableIPs/{config_name}"
+        
+        logger.info(f"[API] Obteniendo IPs disponibles para {config_name}")
+        
+        result = self._make_request("GET", endpoint)
+        
+        if not result.get("status"):
+            logger.error(f"[API] Error al obtener IPs disponibles: {result.get('message')}")
+            return result
+        
+        data = result.get("data", {})
+        
+        # Procesar datos para extraer IPs por red
+        available_ips_by_network = {}
+        for network, ips in data.items():
+            available_ips_by_network[network] = ips
+        
+        return {
+            "status": True,
+            "message": None,
+            "data": available_ips_by_network,
+            "metadata": {
+                "total_networks": len(available_ips_by_network),
+                "config_name": config_name
+            }
+        }
+    
     def restrict_peer(self, config_name: str, public_key: str) -> Dict:
         """Restringe un peer específico"""
         endpoint = f"/restrictPeers/{config_name}"
@@ -457,13 +486,13 @@ class WGApiClient:
     
     def download_peer_config(self, config_name: str, public_key: str) -> Dict:
         """Descarga la configuración de un peer"""
-        logger.info(f"[API] Descargando configuración para peer recién creado: {public_key[:30]}...")
+        endpoint = f"/downloadPeer/{config_name}/{public_key}"
         
-        return {
-            "status": True,
-            "message": "Configuración lista para generarse localmente",
-            "data": None
-        }
+        logger.info(f"[API] Descargando configuración para peer: {public_key[:30]}... en {config_name}")
+        
+        result = self._make_request("GET", endpoint)
+        
+        return result
     
     def get_system_status(self) -> Dict:
         """Obtiene el estado del sistema"""
