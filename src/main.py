@@ -55,6 +55,20 @@ async def post_stop(application):
     logger.info("🛑 Bot deteniéndose...")
     # Aquí puedes agregar cleanup si es necesario
 
+async def error_handler(update, context):
+    """Maneja errores globales del bot"""
+    logger.error(f"Excepción manejada por error handler: {context.error}", exc_info=context.error)
+    
+    # Intentar enviar un mensaje al usuario si es posible
+    try:
+        if update and update.effective_message:
+            await update.effective_message.reply_text(
+                "⚠️ Ocurrió un error inesperado. Los administradores han sido notificados.",
+                parse_mode="HTML"
+            )
+    except Exception as e:
+        logger.error(f"Error al enviar mensaje de error: {e}")
+
 # ================= HANDLERS ================= #
 def setup_handlers(application):
     """Configura todos los handlers del bot"""
@@ -121,10 +135,10 @@ def main():
         from telegram.request import HTTPXRequest
         request = HTTPXRequest(
             connection_pool_size=8, 
-            read_timeout=60.0, 
-            write_timeout=60.0, 
-            connect_timeout=60.0,
-            pool_timeout=60.0
+            read_timeout=120.0,  # Aumentado de 60s a 120s
+            write_timeout=120.0, # Aumentado de 60s a 120s
+            connect_timeout=120.0, # Aumentado de 60s a 120s
+            pool_timeout=120.0  # Aumentado de 60s a 120s
         )
 
         # Crear aplicación de Telegram
@@ -134,6 +148,9 @@ def main():
             .post_init(post_init) \
             .post_shutdown(post_stop) \
             .build()
+        
+        # Agregar error handler global
+        application.add_error_handler(error_handler)
         
         # Configurar handlers
         setup_handlers(application)

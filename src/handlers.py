@@ -47,7 +47,7 @@ from utils import (
     format_bytes_human, format_time_ago,
     log_callback_with_role, log_command_with_role,
     is_admin, is_operator, can_operator_create_peer,
-    t, get_user_language, set_user_language
+    t, get_user_language, set_user_language, escape_markdown
 )
 
 logger = logging.getLogger(__name__)
@@ -2392,32 +2392,30 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
         'peer_name': peer_name
     }
     
-    peer_name_escaped = peer_name
-    config_name_escaped = config_name
+    # CORREGIDO: Escapar nombres correctamente para Markdown
+    peer_name_escaped = escape_markdown(peer_name)
+    config_name_escaped = escape_markdown(config_name)
     
-    # Usar Markdown
+    # Usar MarkdownV2 con escape correcto
     title_text = t(user_id, "schedule.for_peer", peer=peer_name_escaped)
-    message = f"*{title_text}*\n\n"
-    message += f"*{t(user_id, 'schedule.config_label')}:* {config_name_escaped}\n"
-    message += f"*{t(user_id, 'schedule.peer_label')}:* {peer_name_escaped}\n\n"
+    message = f"*{escape_markdown(title_text)}*\n\n"
+    message += f"*{escape_markdown(t(user_id, 'schedule.config_label'))}:* {config_name_escaped}\n"
+    message += f"*{escape_markdown(t(user_id, 'schedule.peer_label'))}:* {peer_name_escaped}\n\n"
     
     if jobs:
         active_jobs_text = t(user_id, "schedule.active_jobs", count=len(jobs))
-        message += f"*{active_jobs_text}*\n\n"
+        message += f"*{escape_markdown(active_jobs_text)}*\n\n"
         for i, job in enumerate(jobs, 1):
             # También escapar el texto del job
             job_text = format_schedule_job_for_list(job, user_id)
-            message += f"{i}. {job_text}\n"
+            message += f"{i}\\. {escape_markdown(job_text)}\n"
         message += "\n"
     else:
         no_jobs_text = t(user_id, "schedule.no_jobs")
-        message += f"{no_jobs_text}\n"
-        # message += "Puedes agregar nuevos jobs usando los botones.\n\n"
+        message += f"{escape_markdown(no_jobs_text)}\n"
     
     add_new_text = t(user_id, "schedule.add_new")
-    message += f"*{add_new_text}*"
-    # message += "• *Límite de datos*: Agrega un límite en GB\n"
-    # message += "• *Fecha de expiración*: Agrega una fecha de expiración"
+    message += f"*{escape_markdown(add_new_text)}*"
     
     # Crear teclado
     keyboard = []
@@ -2446,7 +2444,7 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
     await query.edit_message_text(
         message,
         reply_markup=InlineKeyboardMarkup(keyboard),
-        parse_mode="Markdown"  # Markdown format
+        parse_mode="MarkdownV2"  # Usar MarkdownV2 con escape correcto
     )
 
 async def handle_add_schedule_job_data(query, context: CallbackContext, config_name: str, peer_index: str):
@@ -2489,23 +2487,31 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
     context.user_data['schedule_job_public_key'] = peer_data['public_key']
     context.user_data['schedule_job_type'] = 'data'  # Tipo: data (total_data)
     
-    # CORREGIDO: Usar Markdown para evitar problemas con caracteres especiales en el nombre del peer
-    message = f"⏰ *{t(user_id, 'schedule.add_data_title', peer=peer_name)}*\n\n"
-    message += t(user_id, "schedule.add_data_msg") + "\n\n"
-    message += t(user_id, "schedule.add_data_example") + "\n\n"
-    message += t(user_id, "schedule.add_data_auto") + "\n\n"
-    message += t(user_id, "schedule.send_cancel")
+    # CORREGIDO: Escapar Markdown correctamente para MarkdownV2
+    peer_name_escaped = escape_markdown(peer_name)
+    message = f"⏰ *{escape_markdown(t(user_id, 'schedule.add_data_title', peer=peer_name_escaped))}*\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_data_msg")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_data_example")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_data_auto")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.send_cancel"))
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
     
     keyboard = [[InlineKeyboardButton(t(user_id, "schedule.cancel_button"), callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
     
-    await query.edit_message_text(
-        message,
-        reply_markup=InlineKeyboardMarkup(keyboard),
-        parse_mode="Markdown"
-    )
+    try:
+        await query.edit_message_text(
+            message,
+            reply_markup=InlineKeyboardMarkup(keyboard),
+            parse_mode="MarkdownV2"
+        )
+    except Exception as e:
+        logger.error(f"Error al mostrar formulario data job: {e}")
+        await query.edit_message_text(
+            "Error al mostrar formulario. Por favor intenta de nuevo.",
+            reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
+        )
 
 async def handle_add_schedule_job_date(query, context: CallbackContext, config_name: str, peer_index: str):
     """Pide la fecha para agregar una fecha de expiración"""
@@ -2547,23 +2553,31 @@ async def handle_add_schedule_job_date(query, context: CallbackContext, config_n
     context.user_data['schedule_job_public_key'] = peer_data['public_key']
     context.user_data['schedule_job_type'] = 'date'  # Tipo: date
     
-    # CORREGIDO: Usar Markdown para consistencia con el otro handler
-    message = f"⏰ *{t(user_id, 'schedule.add_date_title', peer=peer_name)}*\n\n"
-    message += t(user_id, "schedule.add_date_msg") + "\n\n"
-    message += t(user_id, "schedule.add_date_format") + "\n\n"
-    message += t(user_id, "schedule.add_date_auto") + "\n\n"
-    message += t(user_id, "schedule.send_cancel")
+    # CORREGIDO: Escapar Markdown correctamente para MarkdownV2
+    peer_name_escaped = escape_markdown(peer_name)
+    message = f"⏰ *{escape_markdown(t(user_id, 'schedule.add_date_title', peer=peer_name_escaped))}*\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_date_msg")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_date_format")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.add_date_auto")) + "\n\n"
+    message += escape_markdown(t(user_id, "schedule.send_cancel"))
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
     
     keyboard = [[InlineKeyboardButton(t(user_id, "schedule.cancel_button"), callback_data=f"schedule_job_peer:{config_name}:{idx}")]]
     
-    await query.edit_message_text(
-        message,
-        reply_markup=InlineKeyboardMarkup(keyboard),
-        parse_mode="Markdown"  # Changed to Markdown for consistency
-    )
+    try:
+        await query.edit_message_text(
+            message,
+            reply_markup=InlineKeyboardMarkup(keyboard),
+            parse_mode="MarkdownV2"
+        )
+    except Exception as e:
+        logger.error(f"Error al mostrar formulario date job: {e}")
+        await query.edit_message_text(
+            "Error al mostrar formulario. Por favor intenta de nuevo.",
+            reply_markup=back_button(f"schedule_job_peer:{config_name}:{idx}", user_id)
+        )
 
 async def handle_schedule_jobs_list(query, context: CallbackContext, config_name: str, peer_index: str, page: int = 0):
     """Muestra la lista paginada de Schedule Jobs"""
