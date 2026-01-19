@@ -12,6 +12,7 @@ import subprocess
 import hashlib
 import time
 import urllib.parse
+from html import escape as html_escape
 from typing import Dict, List, Any, Optional
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, InputFile
 from telegram.error import BadRequest
@@ -2392,30 +2393,28 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
         'peer_name': peer_name
     }
     
-    # CORREGIDO: Escapar nombres correctamente para Markdown
-    peer_name_escaped = escape_markdown(peer_name)
-    config_name_escaped = escape_markdown(config_name)
+    # Usar HTML en lugar de Markdown para evitar problemas de parsing
+    peer_name_html = html_escape(peer_name)
+    config_name_html = html_escape(config_name)
     
-    # Usar MarkdownV2 con escape correcto
-    title_text = t(user_id, "schedule.for_peer", peer=peer_name_escaped)
-    message = f"*{escape_markdown(title_text)}*\n\n"
-    message += f"*{escape_markdown(t(user_id, 'schedule.config_label'))}:* {config_name_escaped}\n"
-    message += f"*{escape_markdown(t(user_id, 'schedule.peer_label'))}:* {peer_name_escaped}\n\n"
+    title_text = t(user_id, "schedule.for_peer", peer=peer_name_html)
+    message = f"<b>{html_escape(title_text)}</b>\n\n"
+    message += f"<b>{html_escape(t(user_id, 'schedule.config_label'))}:</b> {config_name_html}\n"
+    message += f"<b>{html_escape(t(user_id, 'schedule.peer_label'))}:</b> {peer_name_html}\n\n"
     
     if jobs:
         active_jobs_text = t(user_id, "schedule.active_jobs", count=len(jobs))
-        message += f"*{escape_markdown(active_jobs_text)}*\n\n"
+        message += f"<b>{html_escape(active_jobs_text)}</b>\n\n"
         for i, job in enumerate(jobs, 1):
-            # También escapar el texto del job
             job_text = format_schedule_job_for_list(job, user_id)
-            message += f"{i}\\. {escape_markdown(job_text)}\n"
+            message += f"{i}. {html_escape(job_text)}\n"
         message += "\n"
     else:
         no_jobs_text = t(user_id, "schedule.no_jobs")
-        message += f"{escape_markdown(no_jobs_text)}\n"
+        message += f"{html_escape(no_jobs_text)}\n"
     
     add_new_text = t(user_id, "schedule.add_new")
-    message += f"*{escape_markdown(add_new_text)}*"
+    message += f"<b>{html_escape(add_new_text)}</b>"
     
     # Crear teclado
     keyboard = []
@@ -2444,7 +2443,7 @@ async def handle_schedule_job_peer_selected(query, context: CallbackContext, con
     await query.edit_message_text(
         message,
         reply_markup=InlineKeyboardMarkup(keyboard),
-        parse_mode="MarkdownV2"  # Usar MarkdownV2 con escape correcto
+        parse_mode="HTML"
     )
 
 async def handle_add_schedule_job_data(query, context: CallbackContext, config_name: str, peer_index: str):
@@ -2487,13 +2486,13 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
     context.user_data['schedule_job_public_key'] = peer_data['public_key']
     context.user_data['schedule_job_type'] = 'data'  # Tipo: data (total_data)
     
-    # CORREGIDO: Escapar Markdown correctamente para MarkdownV2
-    peer_name_escaped = escape_markdown(peer_name)
-    message = f"⏰ *{escape_markdown(t(user_id, 'schedule.add_data_title', peer=peer_name_escaped))}*\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_data_msg")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_data_example")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_data_auto")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.send_cancel"))
+    # Usar HTML para evitar problemas de parsing
+    peer_name_html = html_escape(peer_name)
+    message = f"⏰ <b>{html_escape(t(user_id, 'schedule.add_data_title', peer=peer_name_html))}</b>\n\n"
+    message += html_escape(t(user_id, "schedule.add_data_msg")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.add_data_example")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.add_data_auto")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.send_cancel"))
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
@@ -2504,7 +2503,7 @@ async def handle_add_schedule_job_data(query, context: CallbackContext, config_n
         await query.edit_message_text(
             message,
             reply_markup=InlineKeyboardMarkup(keyboard),
-            parse_mode="MarkdownV2"
+            parse_mode="HTML"
         )
     except Exception as e:
         logger.error(f"Error al mostrar formulario data job: {e}")
@@ -2553,13 +2552,13 @@ async def handle_add_schedule_job_date(query, context: CallbackContext, config_n
     context.user_data['schedule_job_public_key'] = peer_data['public_key']
     context.user_data['schedule_job_type'] = 'date'  # Tipo: date
     
-    # CORREGIDO: Escapar Markdown correctamente para MarkdownV2
-    peer_name_escaped = escape_markdown(peer_name)
-    message = f"⏰ *{escape_markdown(t(user_id, 'schedule.add_date_title', peer=peer_name_escaped))}*\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_date_msg")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_date_format")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.add_date_auto")) + "\n\n"
-    message += escape_markdown(t(user_id, "schedule.send_cancel"))
+    # Usar HTML para evitar problemas de parsing
+    peer_name_html = html_escape(peer_name)
+    message = f"⏰ <b>{html_escape(t(user_id, 'schedule.add_date_title', peer=peer_name_html))}</b>\n\n"
+    message += html_escape(t(user_id, "schedule.add_date_msg")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.add_date_format")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.add_date_auto")) + "\n\n"
+    message += html_escape(t(user_id, "schedule.send_cancel"))
     
     # Guardar en el contexto que estamos esperando el valor
     context.user_data['waiting_for_schedule_job_value'] = True
@@ -2570,7 +2569,7 @@ async def handle_add_schedule_job_date(query, context: CallbackContext, config_n
         await query.edit_message_text(
             message,
             reply_markup=InlineKeyboardMarkup(keyboard),
-            parse_mode="MarkdownV2"
+            parse_mode="HTML"
         )
     except Exception as e:
         logger.error(f"Error al mostrar formulario date job: {e}")
