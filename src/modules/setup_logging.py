@@ -5,7 +5,7 @@ Configuración avanzada de logging
 import logging
 import logging.handlers
 import os
-from config import LOG_FILE, LOG_LEVEL, LOG_MAX_SIZE, LOG_BACKUP_COUNT
+from .config import LOG_FILE, LOG_LEVEL, LOG_MAX_SIZE, LOG_BACKUP_COUNT
 
 def setup_logging():
     """Configura el sistema de logging"""

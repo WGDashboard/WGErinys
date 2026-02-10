@@ -1,2 +1,5 @@
 .env
 **venv**
+**cache**
+*.log
+src/data

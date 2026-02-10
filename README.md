@@ -57,7 +57,7 @@ TGBot-saveOK/
 ## 🛠️ Prerequisites
 
 ### Operating System
-- Linux (Ubuntu 20.04 LTS or higher recommended)
+- Linux (Ubuntu 22.04 LTS or higher recommended)
 - Python 3.10 or higher
 - pip (Python Package Manager)
 
@@ -71,8 +71,8 @@ TGBot-saveOK/
 ### 1. Clone or download the project
 
 ```bash
-git clone https://github.com/your-username/TGBot-saveOK.git
-cd TGBot-saveOK
+git clone https://github.com/WGDashboard/WGErinys
+cd WGErinys
 ```
 
 ### 2. Create virtual environment (recommended)

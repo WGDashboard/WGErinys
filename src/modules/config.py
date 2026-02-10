@@ -13,12 +13,12 @@ load_dotenv()
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 # ================= WGDASHBOARD API ================= #
-WG_API_BASE_URL = os.getenv("WG_API_BASE_URL", "http://localhost:10086/api")
-WG_API_KEY = os.getenv("WG_API_KEY", "")
+WGD_API_BASE_URL = os.getenv("WGD_API_BASE_URL", "http://localhost:10086/api")
+WGD_API_KEY = os.getenv("WGD_API_KEY", "")
 API_TIMEOUT = int(os.getenv("API_TIMEOUT", "10"))
 
 # Opcional: Prefijo para la URL del dashboard
-WG_API_PREFIX = os.getenv("WG_API_PREFIX", "")
+WGD_API_PREFIX = os.getenv("WGD_API_PREFIX", "")
 
 # ================= SEGURIDAD ================= #
 # Roles
@@ -39,7 +39,7 @@ DATA_DIR = "data"
 OPERATORS_DB = os.path.join(DATA_DIR, "operator_peers.json")
 
 # ================= LOGGING ================= #
-LOG_FILE = os.getenv("LOG_FILE", "wg_bot.log")
+LOG_FILE = os.getenv("LOG_FILE", "wgd_bot.log")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 LOG_MAX_SIZE = 10 * 1024 * 1024  # 10MB
 LOG_BACKUP_COUNT = 5
@@ -61,11 +61,11 @@ def validate_config():
     if not TELEGRAM_BOT_TOKEN:
         errors.append("TELEGRAM_BOT_TOKEN no configurado")
     
-    if not WG_API_KEY:
-        errors.append("WG_API_KEY no configurada")
+    if not WGD_API_KEY:
+        errors.append("WGD_API_KEY no configurada")
     
-    if not WG_API_BASE_URL:
-        errors.append("WG_API_BASE_URL no configurada")
+    if not WGD_API_BASE_URL:
+        errors.append("WGD_API_BASE_URL no configurada")
     
     if not ALLOWED_USERS:
         errors.append("ALLOWED_USERS está vacío")

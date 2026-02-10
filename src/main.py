@@ -5,7 +5,7 @@ Punto de entrada principal del bot WGDashboard
 import signal
 import sys
 import asyncio
-from handlers import language_command
+
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder,
@@ -17,13 +17,14 @@ from telegram.ext import (
 )
 
 # Importar configuraciones y módulos
-import config
-from setup_logging import logger
-from handlers import (
-    start_command, help_command, stats_command, configs_command,
-    callback_handler, text_message_handler
+from modules import config
+
+from modules.setup_logging import logger
+from modules.handlers import (
+    callback_handler, configs_command, help_command, language_command, 
+    start_command, stats_command, text_message_handler
 )
-from utils import is_allowed, t
+from modules.utils import is_allowed, translate
 
 # ================= FUNCIONES DE UTILIDAD ================= #
 def validate_environment():
@@ -84,7 +85,7 @@ def setup_handlers(application):
         user_id = update.effective_user.id
         if not is_admin(user_id):
             await update.message.reply_text(
-                t(user_id, "errors.access_denied"),
+                translate(user_id, "errors.access_denied"),
                 parse_mode="Markdown"
             )
             return
@@ -94,7 +95,7 @@ def setup_handlers(application):
         user_id = update.effective_user.id
         if not is_admin(user_id):
             await update.message.reply_text(
-                t(user_id, "errors.access_denied"),
+                translate(user_id, "errors.access_denied"),
                 parse_mode="Markdown"
             )
             return

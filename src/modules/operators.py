@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple
 import logging
 
-from config import OPERATORS_DB, OPERATOR_LIMIT_HOURS, OPERATOR_DATA_LIMIT_GB, OPERATOR_TIME_LIMIT_HOURS
+from .config import OPERATORS_DB, OPERATOR_LIMIT_HOURS, OPERATOR_DATA_LIMIT_GB, OPERATOR_TIME_LIMIT_HOURS
 
 logger = logging.getLogger(__name__)
 

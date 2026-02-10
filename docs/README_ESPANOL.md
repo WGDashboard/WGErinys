@@ -69,8 +69,8 @@ TGBot-saveOK/
 ### 1. Clonar o descargar el proyecto
 
 ```bash
-git clone https://github.com/tu-usuario/TGBot-saveOK.git
-cd TGBot-saveOK
+git clone https://github.com/WGDashboard/WGErinys
+cd WGErinys
 ```
 
 ### 2. Crear entorno virtual (recomendado)
