@@ -2,8 +2,6 @@
 
 ---
 
-## 🇪🇸 Español
-
 # 🤖 Bot de Telegram para WGDashboard
 
 Bot profesional de Telegram para administrar y consultar WireGuard mediante la API de WGDashboard. Permite a administradores gestionar peers, monitorear estado del servidor y ejecutar acciones administrativas directamente desde Telegram.
