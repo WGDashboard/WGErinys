@@ -1,10 +1,8 @@
-# 🤖 WGDashboard Telegram Bot
+# 🤖 WGDashboard Erinys (Telegram Bot)
 
 [**🇬🇧 English**](#-english) | [**🇪🇸 Español**](./docs/README_ESPANOL.md)
 
 ---
-
-# 🤖 Telegram Bot for WGDashboard
 
 Professional Telegram bot to manage and monitor WireGuard through the WGDashboard API. Allows administrators to manage peers, monitor server status, and execute administrative actions directly from Telegram.
 
