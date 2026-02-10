@@ -1250,8 +1250,8 @@ async def handle_reset_traffic_confirm(query, config_name: str, peer_index: int,
     total_data = format_bytes_human(total_receive + total_sent)
     
     # Escapar caracteres para evitar problemas
-    peer_name_safe = peer_name
-    config_name_safe = config_name
+    peer_name_safe = escape_markdown(peer_name)
+    config_name_safe = escape_markdown(config_name)
     public_key_short_safe = public_key[:30] + "..."
     
     message = f"⚠️ *{t(user_id, 'traffic.confirm')}*\n\n"
@@ -1333,8 +1333,8 @@ async def handle_reset_traffic_final(query, context: CallbackContext, config_nam
         
         if result.get("status"):
             # Variables para el mensaje
-            peer_name_safe = peer_name
-            config_name_safe = config_name
+            peer_name_safe = escape_markdown(peer_name)
+            config_name_safe = escape_markdown(config_name)
             
             await query.edit_message_text(
                 t(user_id, "success.data_reset", peer_name=peer_name_safe, config_name=config_name_safe),
@@ -1345,7 +1345,7 @@ async def handle_reset_traffic_final(query, context: CallbackContext, config_nam
                 parse_mode="Markdown"
             )
         else:
-            error_msg = result.get('message', 'Error desconocido')
+            error_msg = escape_markdown(result.get('message', 'Error desconocido'))
             await query.edit_message_text(
                 f"❌ *{t(user_id, 'errors.api_error', message=error_msg)}*\n\n"
                 f"*Endpoint usado:* /resetPeerData/{config_name}\n"
@@ -1977,6 +1977,10 @@ async def handle_delete_peer_confirm(query, config_name: str, peer_index: str):
         peer = peers[idx]
         peer_key = peer.get('id', '')
         peer_name = peer.get('name', 'Sin nombre')
+        
+        # Escapar nombre para Markdown
+        peer_name = escape_markdown(peer_name)
+        config_name = escape_markdown(config_name)
         
         if not peer_key:
             await query.edit_message_text(
@@ -2693,6 +2697,9 @@ async def handle_delete_schedule_job_confirm(query, context: CallbackContext, co
         
         peer = peers[idx]
         peer_name = peer.get('name', 'Desconocido')
+        # Escapar caracteres
+        peer_name = escape_markdown(peer_name)
+        config_name = escape_markdown(config_name)
         jobs = peer.get('jobs', [])
         
         if not jobs:
@@ -3099,6 +3106,8 @@ async def handle_operators_list(query, context: CallbackContext):
         if match:
             op_num = match.group(1)
             user_name = t(user_id, "operators.operator_name", number=op_num)
+            
+        user_name = escape_markdown(user_name)
         
         # Obtener peers creados por este operador
         user_peers = operators_db.get_user_peers(uid)
@@ -3125,8 +3134,10 @@ async def handle_operators_list(query, context: CallbackContext):
             except:
                 last_created_str = t(user_id, "errors.unknown_date")
             
-            message_lines.append(f"  {t(user_id, 'operators.last_peer', name=last_peer.get('peer_name'), date=last_created_str)}")
-            message_lines.append(f"  {t(user_id, 'operators.config', name=last_peer.get('config_name'))}")
+            peer_name = escape_markdown(last_peer.get('peer_name', ''))
+            config_name = escape_markdown(last_peer.get('config_name', ''))
+            message_lines.append(f"  {t(user_id, 'operators.last_peer', name=peer_name, date=last_created_str)}")
+            message_lines.append(f"  {t(user_id, 'operators.config', name=config_name)}")
             
             # Mostrar endpoint si está disponible
             endpoint = last_peer.get('endpoint')
@@ -3876,6 +3887,8 @@ async def handle_operators_detailed(query, context: CallbackContext):
             op_num = match.group(1)
             user_name = t(user_id, "operators.operator_name", number=op_num)
             
+        user_name = escape_markdown(user_name)
+            
         user_peers = operators_db.get_user_peers(uid)
         
         message_lines.append(f"\n**{user_name}** (ID: `{uid}`) ")
@@ -3886,8 +3899,8 @@ async def handle_operators_detailed(query, context: CallbackContext):
             user_peers.sort(key=lambda x: x.get('created_at', ''), reverse=True)
             
             for i, peer in enumerate(user_peers[:5], 1):  # Mostrar máximo 5 peers por operador
-                peer_name = peer.get('peer_name', 'Sin nombre')
-                config_name = peer.get('config_name', 'N/A')
+                peer_name = escape_markdown(peer.get('peer_name', 'Sin nombre'))
+                config_name = escape_markdown(peer.get('config_name', 'N/A'))
                 created_at = peer.get('created_at', '')
                 public_key = peer.get('public_key', '')
                 public_key_short = public_key[:20] + '...' if public_key else 'N/A'
@@ -3936,6 +3949,7 @@ async def handle_operators_detailed(query, context: CallbackContext):
         except:
             latest_date_str = t(user_id, "errors.unknown_date")
         
+        latest_peer_name = escape_markdown(latest_peer_name)
         message_lines.append(t(user_id, "operators.latest_created_by", peer=latest_peer_name, operator=latest_operator_id, date=latest_date_str))
     
     message = "\n".join(message_lines)

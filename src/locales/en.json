@@ -161,8 +161,7 @@
     "details_data_limit": "  🎯 Data limit: {value} GB",
     "details_data_limit_none": "  🎯 Data limit: No limit",
     "details_technical_header": "⚙️ TECHNICAL CONFIGURATION:",
-    "details_mtu": "  MTU: {mtu} bytes"
-    ,
+    "details_mtu": "  MTU: {mtu} bytes",
     "details_jobs_header": "📋 SCHEDULED TASKS:",
     "details_job_line": "  Job {index}: {action} - {field}: {value}",
     "details_share_links_header": "🔗 SHARED LINKS:",
@@ -287,6 +286,7 @@
     "created_at": "📅 Created: {date}",
     "config": "🔧 Config: {name}",
     "endpoint": "🌐 Endpoint: `{endpoint}`",
+    "endpoint_label": "Endpoint",
     "key": "🔑 Key: `{key}`",
     "and_more": "... and {count} more",
     "latest_created_by": "• Latest peer created: {peer} by {operator} ({date})",

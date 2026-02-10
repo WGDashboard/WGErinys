@@ -287,6 +287,7 @@
     "created_at": "📅 Creado: {date}",
     "config": "🔧 Config: {name}",
     "endpoint": "🌐 Endpoint: `{endpoint}`",
+    "endpoint_label": "Endpoint",
     "key": "🔑 Clave: `{key}`",
     "and_more": "... y {count} más",
     "latest_created_by": "• Último peer creado: {peer} por {operator} ({date})",
