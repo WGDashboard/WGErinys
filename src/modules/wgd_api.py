@@ -12,7 +12,7 @@ from datetime import datetime
 import psutil
 import platform
 
-from config import WG_API_BASE_URL, WG_API_KEY, API_TIMEOUT, WG_API_PREFIX
+from .config import WGD_API_BASE_URL, WGD_API_KEY, API_TIMEOUT, WGD_API_PREFIX
 
 logger = logging.getLogger(__name__)
 
@@ -24,12 +24,12 @@ class WGApiClient:
     """Cliente para interactuar con la API de WGDashboard"""
     
     def __init__(self):
-        self.base_url = WG_API_BASE_URL.rstrip('/')
-        if WG_API_PREFIX:
-            self.base_url = f"{self.base_url.rstrip('/')}/{WG_API_PREFIX.lstrip('/')}"
+        self.base_url = WGD_API_BASE_URL.rstrip('/')
+        if WGD_API_PREFIX:
+            self.base_url = f"{self.base_url.rstrip('/')}/{WGD_API_PREFIX.lstrip('/')}"
         
         self.headers = {
-            "wg-dashboard-apikey": WG_API_KEY,
+            "wg-dashboard-apikey": WGD_API_KEY,
             "Content-Type": "application/json",
             "User-Agent": "WGDashboard-Bot/1.0"
         }

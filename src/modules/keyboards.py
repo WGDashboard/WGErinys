@@ -6,8 +6,8 @@ import base64
 from typing import List, Dict, Any, Optional
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
-from config import ITEMS_PER_PAGE
-from utils import t
+from .config import ITEMS_PER_PAGE
+from .utils import translate
 
 def safe_callback_data(text: str) -> str:
     """Codifica texto para hacerlo seguro para callback_data"""

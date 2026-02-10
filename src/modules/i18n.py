@@ -5,7 +5,7 @@ Sistema de internacionalización completo para WGDashboard Bot
 import json
 import os
 from typing import Dict, Any, Optional
-from config import DATA_DIR
+from .config import DATA_DIR
 
 class I18n:
     """Gestor de traducciones multiidioma completo"""
