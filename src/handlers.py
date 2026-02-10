@@ -33,7 +33,7 @@ from operators import operators_db
 from utils import is_allowed, is_admin, is_operator, can_operator_create_peer, log_command_with_role
 
 from config import ALLOWED_USERS
-from wg_api import api_client
+from wgd_api import api_client
 from keyboards import (
     main_menu, config_menu, paginated_configs_menu, restrictions_menu,
     paginated_restricted_peers_menu, paginated_unrestricted_peers_menu,
