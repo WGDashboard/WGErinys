@@ -442,10 +442,6 @@ Contributions are welcome. Please:
 4. Push to branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## 📄 License
-
-This project is distributed under the MIT license. You can use, modify, and redistribute it freely.
-
 ## 👨‍💻 Author
 
 **Jorge Elián Martinez Perdomo**

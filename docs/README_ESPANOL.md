@@ -440,10 +440,6 @@ Las contribuciones son bienvenidas. Por favor:
 4. Push a rama (`git push origin feature/AmazingFeature`)
 5. Abrir Pull Request
 
-## 📄 Licencia
-
-Este proyecto se distribuye bajo la licencia MIT. Puedes usarlo, modificarlo y redistribuirlo libremente.
-
 ## 👨‍💻 Autor
 
 **Jorge Elián Martinez Perdomo**
