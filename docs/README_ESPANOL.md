@@ -207,25 +207,12 @@ sudo systemctl restart wgbot
 
 #### Opción 2: Usando Docker (si está disponible)
 
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-CMD ["python", "main.py"]
-```
-
 ```bash
 # Construir imagen
-docker build -t wgbot .
+docker build . -f docker/Dockerfile -t wgerinys:latest
 
 # Ejecutar contenedor
-docker run -d --name wgbot --env-file .env wgbot
+docker run -d --name wgerinys --env-file .env wgerinys:latest
 ```
 
 #### Opción 3: Usando tmux (simple)
